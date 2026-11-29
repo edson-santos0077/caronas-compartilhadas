@@ -19,25 +19,25 @@ Projetar um banco de dados para um sistema de caronas compartilhadas, com o prop
 
 A modelagem deverá permitir o gerenciamento das relações entre motoristas e passageiros, o controle de vagas disponíveis, o registro das participações e o armazenamento de informações relacionadas às viagens, garantindo a integridade, consistência e organização dos dados.
 ## 4. Funcionalidades
-**RF 01 - Cadastro de usuario**
+**RF 01 - Cadastro de usuário**
 
 O sistema deve permitir que novos usuários realizem seu cadastro informando dados pessoais, como CPF, nome completo, e-mail, telefone e senha.
 
 **RF 02 - Cadastro de viagem**
 
-O sistema deve permitir que os motoristas registrem uma viagem que contenha origem,destino,veículo utilizado,hora e data.
+O sistema deve permitir que os motoristas registrem uma viagem que contenha origem, destino, veículo utilizado, hora e data.
 
 **RF 03 - Cadastro de veículo**
 
-O sistema deve permitir que os motoristas cadastrem um veículo utilizado para viagens abragendo especificidades como capacidade máxima de pessoas,modelo,placa.
+O sistema deve permitir que os motoristas cadastrem um veículo utilizado para viagens, abrangendo especificidades como capacidade máxima de pessoas, modelo e placa.
 
 **RF 04 - Pesquisa por viagens**
 
-O sistema deve permitir que passageiros pesquisem por viagens com um percurso seja compatível com a origem e o destino desejados pelo passageiro e que possua pontos intermédiarios próximos a sua localidade.
+O sistema deve permitir que passageiros pesquisem por viagens com um percurso que seja compatível com a origem e o destino desejados pelo passageiro e que possua pontos intermediários próximos à sua localidade.
 
 **RF 05 - Solicitação de participação em viagem**
 
-O sistema deve permitir que passageiros solicitem participação de uma determinada viagem com vagas disponíveis, informando qual seu local de embarque e desembarque.
+O sistema deve permitir que passageiros solicitem participação em uma determinada viagem com vagas disponíveis, informando qual seu local de embarque e desembarque.
 
 **RF 06 - Gerenciamento de solicitações**
 
@@ -45,7 +45,7 @@ O sistema deve permitir que o motorista analise as solicitações de participaç
 
 **RF 07 - Reserva de vaga em uma viagem**
 
-O sistema deve reservar uma vaga em uma determinada viagem após uma solicitação de participação de um passageiro ser aceita pelo motorista, evitando que o número de reservas de vaga ultrapasse a capacidade máxima do veículo
+O sistema deve reservar uma vaga em uma determinada viagem após uma solicitação de participação de um passageiro ser aceita pelo motorista, evitando que o número de reservas de vaga ultrapasse a capacidade máxima do veículo.
 
 **RF 08 - Acompanhamento da localização**
 
@@ -53,11 +53,11 @@ O sistema deve permitir que os usuários que compartilham uma viagem, seja passa
 
 **RF 09 - Avaliações de usuário**
 
-O sistema deve permitir que usuários que compartilharam uma mesma viagem avaliem uns aos outros, com um sistema de nota e comentariós individuais, essa avaliação fica pública para consulta de outros usuários do sistema.
+O sistema deve permitir que usuários que compartilharam uma mesma viagem avaliem uns aos outros, com um sistema de nota e comentários individuais. Essa avaliação fica pública para consulta de outros usuários do sistema.
 
 **RF 10 - Chat de conversa**
 
-O sistema deve permitir que usuários que tem intenção de compartilhar uma viagem possam se comunicar por chat, desde do momento de solicitação de participação feita pelo passageiro até o desembarque desse mesmo passageiro.
+O sistema deve permitir que usuários que têm intenção de compartilhar uma viagem possam se comunicar por chat, desde o momento da solicitação de participação feita pelo passageiro até o desembarque desse mesmo passageiro.
 
 **RF 11 - Cancelamento de reserva de vaga e solicitação de participação.**
 
@@ -113,7 +113,7 @@ Usuários devem utilizar informações verídicas para cadastro no sistema e dad
 
 **RN12**
 
-Somente usuários com participação em uma mesma viagem tem 
+Somente usuários com participação em uma mesma viagem têm 
 acesso a localização em tempo real uns dos outros.
 
 **RN13**
