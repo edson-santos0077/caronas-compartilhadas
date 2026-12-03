@@ -119,3 +119,85 @@ Quais viagens um determinado usuário já participou, identificando se atuou com
 **Consulta 05**
 
 Qual é a média das avaliações recebidas por um determinado usuário e quais comentários foram registrados sobre ele?
+
+# Modelo Entidade-Relacionamento (MER) em tabelas _sem normalização_
+
+## Usuario
+
+| Atributo | Chave | Regras |
+| :------: | :---: | :----: |
+| cpf | PK | Identificador único; Obrigatório (NOT NULL) |
+| nome | - | Obrigatório (NOT NULL) |
+| email | Chave candidata unido à senha | Obrigatório (NOT NULL) |
+| senha | Chave candidata unido ao email | Obrigatório (NOT NULL) |
+| telefone | - | Obrigatório (NOT NULL) |
+
+## Viagem
+
+| Atributo | Chave | Regras |
+| :------: | :---: | :----: |
+| origem | PK composta | Obrigatório (NOT NULL) |
+| destino | PK composta | Obrigatório (NOT NULL) |
+| pontos_inter | PK composta | Opcional |
+| placa_vei | FK/PK composta | Obrigatório (NOT NULL); Referencia Veiculo |
+| cpf_mot | FK/PK composta | Obrigatório (NOT NULL); Referencia Usuário |
+| data | PK composta | Obrigatório (NOT NULL) |
+| hora | PK composta | Obrigatório (NOT NULL) |
+
+## Veiculo
+
+| Atributo | Chave | Regras |
+| :------: | :---: | :----: |
+| placa | PK | Identificador único; Obrigatório (NOT NULL) |
+| modelo | - | Obrigatório (NOT NULL) |
+| cap_max | - | Obrigatório (NOT NULL) |
+
+## Solicitacao
+
+| Atributo | Chave | Regras |
+| :------: | :---: | :----: |
+| cpf_pas | FK/PK composta | Obrigatório (NOT NULL) |
+| embarque | PK composta | Obrigatório (NOT NULL) |
+| desembarque | PK composta | Obrigatório (NOT NULL) |
+| data | PK composta | Obrigatório (NOT NULL) |
+| hora | PK composta | Obrigatório (NOT NULL) |
+
+## Rastreamento
+
+| Atributo | Chave | Regras |
+| :------: | :---: | :----: |
+| placa_vei | FK/PK composta | Obrigatório (NOT NULL) |
+| latitude | PK composta | Obrigatório (NOT NULL) |
+| longitude | PK composta | Obrigatório (NOT NULL) |
+| data | PK composta | Obrigatório (NOT NULL) |
+| hora | PK composta | Obrigatório (NOT NULL) |
+
+## Avaliacao
+
+| Atributo | Chave | Regras |
+| :------: | :---: | :----: |
+| cpf_avaliador | FK/PK composta | Obrigatório (NOT NULL); referencia Usuario |
+| cpf_avaliado | FK/PK composta | Obrigatório (NOT NULL); referencia Usuario |
+| nota | - | Obrigatório (NOT NULL) |
+| comentario | - | Opcional |
+
+## Chat
+
+| Atributo | Chave | Regras |
+| :------: | :---: | :----: |
+| cpf_emis | FK/PK composta | Obrigatório (NOT NULL); Referencia Usuario |
+| cpf_dest | FK/PK composta | Obrigatório (NOT NULL); Referencia Usuario |
+| mensagem | PK composta | Obrigatório (NOT NULL) |
+| data | PK composta | Obrigatório (NOT NULL) |
+| hora | PK composta | Obrigatório (NOT NULL) |
+
+## Reserva
+
+| Atributo | Chave | Regras |
+| :------: | :---: | :----: |
+| cpf_pas | FK/PK composta | Obrigatório (NOT NULL); Referencia Usuario |
+| placa_vei | FK/PK composta | Obrigatório (NOT NULL); Referencia Veiculo |
+| embarque | PK composta | Obrigatório (NOT NULL) |
+| desembarque | PK composta | Obrigatório (NOT NULL) |
+| data | PK composta | Obrigatório (NOT NULL) |
+| hora | PK composta | Obrigatório (NOT NULL) |
