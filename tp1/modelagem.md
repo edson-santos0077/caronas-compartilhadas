@@ -30,7 +30,7 @@ O sistema deve reservar uma vaga em uma determinada viagem após uma solicitaç�
 
 **RF 08 - Acompanhamento da localização**
 
-O sistema deve permitir que os usuários que compartilham uma viagem, seja passageiro ou motorista, possam acompanhar a localização um do outro em tempo real desde da reserva de vaga efetuada até a chegada no destino pretendido.
+O sistema deve permitir que os usuários que compartilham uma viagem, seja passageiro ou motorista, possam acompanhar a localização um do outro em tempo real desde a reserva de vaga efetuada até a chegada no destino pretendido.
 
 **RF 09 - Avaliações de usuário**
 
@@ -96,7 +96,7 @@ Somente usuários com participação em uma mesma viagem tem acesso a localizaç
 
 **RN13**
 
-Localização em tempo real só é compartilhada entre usuários durante o período de tempo da viagem.
+Localização em tempo real é compartilhada entre usuários desde a reserva da vaga até o fim da viagem.
 
 ## Consultas em Linguagem Natural
 
