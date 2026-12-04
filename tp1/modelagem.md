@@ -131,6 +131,8 @@ Qual é a média das avaliações recebidas por um determinado usuário e quais 
 | email | Chave candidata unido à senha | Obrigatório (NOT NULL) |
 | senha | Chave candidata unido ao email | Obrigatório (NOT NULL) |
 | telefone | - | Obrigatório (NOT NULL) |
+| media_aval | - | Opcional (depende de Usuario ser avaliado) |
+| hist_viagem | - | Opcional (depende de Usuário participar de uma viagem) | 
 
 ## Viagem
 
