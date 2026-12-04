@@ -152,6 +152,7 @@ Qual é a média das avaliações recebidas por um determinado usuário e quais 
 | placa | PK | Identificador único; Obrigatório (NOT NULL) |
 | modelo | - | Obrigatório (NOT NULL) |
 | cap_max | - | Obrigatório (NOT NULL); int > 0; Deve levar em conta uma vaga já ocupada (motorista) |
+| cpf_dono | - | Obrigatório (NOT NULL); Referencia Usuario |
 
 ## Solicitacao
 
