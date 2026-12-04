@@ -203,3 +203,92 @@ Qual é a média das avaliações recebidas por um determinado usuário e quais 
 | cpf_pas | FK/PK composta | Obrigatório (NOT NULL); Referencia Usuario |
 | placa_vei | FK/PK composta | Obrigatório (NOT NULL); Referencia Veiculo |
 | id_solic | FK/PK composta | Obrigatório (NOT NULL); Referencia Solicitacao |
+
+# Diagrama Entidade-Relacionamento (DER) - Notação Crow's Foot
+
+```mermaid
+erDiagram
+
+%% Tabelas
+Usuario{
+    str cpf PK
+    str nome
+    str email UK "unico (email, senha)"
+    str senha UK "unico (email, senha)"
+    str teleforne
+}
+
+Viagem{
+    int id_viagem PK 
+    str origem
+    str destino
+    list[str] pontos_inter
+    str placa_vei FK
+    str cpf_mot FK
+    str data
+    str hora
+}
+
+Veiculo{
+    str placa PK
+    str modelo
+    int cap_max
+}
+
+Solicitacao{
+    int id_solic PK
+    int id_viagem FK
+    str cpf_pas FK
+    str embarque PK
+    str desembarque PK
+    str data PK
+    str hora PK
+}
+
+Rastreamento{
+    str placa_vei FK,PK
+    str latitude PK
+    str longitude PK
+    str data PK
+    str hora PK
+}
+
+Avaliacao{
+    str cpf_avaliador FK,PK
+    str cpf_avaliado FK,PK
+    int id_solic FK,PK
+    int nota
+    str comentario
+}
+
+Chat{
+    int id_solic FK,PK
+    str cpf_emis FK,PK
+    str cpf_dest FK,PK
+    str mensagem PK
+    str data PK
+    str hora PK
+}
+
+Reserva{
+    str cpf_pas FK,PK
+    str placa_vei FK,PK
+    int id_solic FK,PK
+}
+
+%% Relações
+Usuario ||--o{ Viagem : "motorista de"
+Veiculo ||--o{ Viagem : "veículo da viagem de"
+Viagem ||--o{ Solicitacao: "recebe"
+Usuario ||--o| Solicitacao: "faz"
+Veiculo ||--o| Rastreamento: "fornece"
+Usuario ||--o{ Avaliacao: "avalia"
+Usuario ||--o{ Avaliacao: "recebe"
+Solicitacao ||--o{ Avaliacao: "recebe"
+Solicitacao ||--|| Chat: "possui"
+Usuario ||--|{ Chat: "é passageiro em"
+Usuario ||--|{ Chat: "é motorista em"
+Reserva }o--|{ Usuario: "possui como passageiro"
+Veiculo ||--o{ Reserva: "possui"
+Solicitacao ||--o| Reserva: "disponibiliza"
+```
