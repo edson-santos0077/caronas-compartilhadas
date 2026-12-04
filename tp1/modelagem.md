@@ -136,13 +136,14 @@ Qual é a média das avaliações recebidas por um determinado usuário e quais 
 
 | Atributo | Chave | Regras |
 | :------: | :---: | :----: |
-| origem | PK composta | Obrigatório (NOT NULL) |
-| destino | PK composta | Obrigatório (NOT NULL) |
-| pontos_inter | PK composta | Opcional |
-| placa_vei | FK/PK composta | Obrigatório (NOT NULL); Referencia Veiculo |
-| cpf_mot | FK/PK composta | Obrigatório (NOT NULL); Referencia Usuário |
-| data | PK composta | Obrigatório (NOT NULL) |
-| hora | PK composta | Obrigatório (NOT NULL) |
+| id_viagem | PK | Identificador único, Obrigatório (NOT NULL) |
+| origem | - | Obrigatório (NOT NULL) |
+| destino | - | Obrigatório (NOT NULL) |
+| pontos_inter | - | Opcional |
+| placa_vei | FK | Obrigatório (NOT NULL); Referencia Veiculo |
+| cpf_mot | FK | Obrigatório (NOT NULL); Referencia Usuário |
+| data | - | Obrigatório (NOT NULL) |
+| hora | - | Obrigatório (NOT NULL) |
 
 ## Veiculo
 
@@ -150,17 +151,19 @@ Qual é a média das avaliações recebidas por um determinado usuário e quais 
 | :------: | :---: | :----: |
 | placa | PK | Identificador único; Obrigatório (NOT NULL) |
 | modelo | - | Obrigatório (NOT NULL) |
-| cap_max | - | Obrigatório (NOT NULL) |
+| cap_max | - | Obrigatório (NOT NULL); int > 0; Deve levar em conta uma vaga já ocupada (motorista) |
 
 ## Solicitacao
 
 | Atributo | Chave | Regras |
 | :------: | :---: | :----: |
-| cpf_pas | FK/PK composta | Obrigatório (NOT NULL) |
-| embarque | PK composta | Obrigatório (NOT NULL) |
-| desembarque | PK composta | Obrigatório (NOT NULL) |
-| data | PK composta | Obrigatório (NOT NULL) |
-| hora | PK composta | Obrigatório (NOT NULL) |
+| id_solic | PK | Identificador único; Obrigatório (NOT NULL) |
+| id_viagem | FK | Obrigatório (NOT NULL); Referencia Viagem |
+| cpf_pas | FK | Obrigatório (NOT NULL) |
+| embarque | PK | Obrigatório (NOT NULL) |
+| desembarque | PK | Obrigatório (NOT NULL) |
+| data | PK | Obrigatório (NOT NULL) |
+| hora | PK | Obrigatório (NOT NULL) |
 
 ## Rastreamento
 
@@ -176,8 +179,9 @@ Qual é a média das avaliações recebidas por um determinado usuário e quais 
 
 | Atributo | Chave | Regras |
 | :------: | :---: | :----: |
-| cpf_avaliador | FK/PK composta | Obrigatório (NOT NULL); referencia Usuario |
-| cpf_avaliado | FK/PK composta | Obrigatório (NOT NULL); referencia Usuario |
+| cpf_avaliador | FK/PK composta | Obrigatório (NOT NULL); Referencia Usuario |
+| cpf_avaliado | FK/PK composta | Obrigatório (NOT NULL); Referencia Usuario |
+| id_solic | FK/PK composta | Obrigatório (NOT NULL); Referencia Solicitacao |
 | nota | - | Obrigatório (NOT NULL) |
 | comentario | - | Opcional |
 
@@ -185,6 +189,7 @@ Qual é a média das avaliações recebidas por um determinado usuário e quais 
 
 | Atributo | Chave | Regras |
 | :------: | :---: | :----: |
+| id_solic | FK/PK composta | Obrigatório (NOT NULL); Referencia Solicitacao |
 | cpf_emis | FK/PK composta | Obrigatório (NOT NULL); Referencia Usuario |
 | cpf_dest | FK/PK composta | Obrigatório (NOT NULL); Referencia Usuario |
 | mensagem | PK composta | Obrigatório (NOT NULL) |
@@ -197,7 +202,4 @@ Qual é a média das avaliações recebidas por um determinado usuário e quais 
 | :------: | :---: | :----: |
 | cpf_pas | FK/PK composta | Obrigatório (NOT NULL); Referencia Usuario |
 | placa_vei | FK/PK composta | Obrigatório (NOT NULL); Referencia Veiculo |
-| embarque | PK composta | Obrigatório (NOT NULL) |
-| desembarque | PK composta | Obrigatório (NOT NULL) |
-| data | PK composta | Obrigatório (NOT NULL) |
-| hora | PK composta | Obrigatório (NOT NULL) |
+| id_solic | FK/PK composta | Obrigatório (NOT NULL); Referencia Solicitacao |
