@@ -219,6 +219,8 @@ Usuario{
     str email UK "unico (email, senha)"
     str senha UK "unico (email, senha)"
     str teleforne
+    float media_aval 
+    list[str] hist_viagem
 }
 
 Viagem{
@@ -236,6 +238,7 @@ Veiculo{
     str placa PK
     str modelo
     int cap_max
+    str cpf_dono FK
 }
 
 Solicitacao{
@@ -281,6 +284,7 @@ Reserva{
 
 %% Relações
 Usuario ||--o{ Viagem : "motorista de"
+Usuario ||--o{ Veiculo : "possui"
 Veiculo ||--o{ Viagem : "veículo da viagem de"
 Viagem ||--o{ Solicitacao: "recebe"
 Usuario ||--o| Solicitacao: "faz"
