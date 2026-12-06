@@ -163,10 +163,10 @@ Qual é a média das avaliações recebidas por um determinado usuário e quais 
 | id_solic | PK | Identificador único; Obrigatório (NOT NULL) |
 | id_viagem | FK | Obrigatório (NOT NULL); Referencia Viagem |
 | cpf_pas | FK | Obrigatório (NOT NULL) |
-| embarque | PK | Obrigatório (NOT NULL) |
-| desembarque | PK | Obrigatório (NOT NULL) |
-| data | PK | Obrigatório (NOT NULL) |
-| hora | PK | Obrigatório (NOT NULL) |
+| embarque | - | Obrigatório (NOT NULL) |
+| desembarque | - | Obrigatório (NOT NULL) |
+| data | - | Obrigatório (NOT NULL) |
+| hora | - | Obrigatório (NOT NULL) |
 
 ## Rastreamento
 
