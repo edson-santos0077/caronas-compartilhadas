@@ -299,3 +299,246 @@ Reserva }o--|{ Usuario: "possui como passageiro"
 Veiculo ||--o{ Reserva: "possui"
 Solicitacao ||--o| Reserva: "disponibiliza"
 ```
+
+
+# **Esquema Relacional**
+
+## **1. USUARIO**
+
+| Atributo | Chave |
+| -------- | ----- |
+| cpf      | PK    |
+| nome     | —     |
+| email    | UK    |
+| senha    | —     |
+| telefone | —     |
+
+- O CPF é único e identifica cada usuário.
+- O e-mail deve ser único (UK), impedindo cadastros duplicados com o mesmo endereço.
+- A senha deve ser armazenada de forma protegida (hash), e não em texto puro, em uma implementação real.
+
+## **2. VEICULO**
+
+| Atributo | Chave             |
+| -------- | ----------------- |
+| placa    | PK                |
+| modelo   | —                 |
+| cap_max  | —                 |
+| cpf_dono | FK → USUARIO(cpf) |
+
+- Cada viagem está associada a um veículo e a um motorista.
+- O motorista deve ser o proprietário do veículo utilizado na viagem (cpf_mot = cpf_dono do veículo).
+- Um veículo pode ser utilizado em várias viagens, desde que não existam conflitos de horários.
+- A capacidade de passageiros não pode ultrapassar a capacidade disponível do veículo. Caso cap_max represente a capacidade total, deve-se descontar o motorista.
+
+## **3. VIAGEM**
+
+| Atributo  | Chave               |
+| --------- | ------------------- |
+| id_viagem | PK                  |
+| origem    | —                   |
+| destino   | —                   |
+| placa_vei | FK → VEICULO(placa) |
+| cpf_mot   | FK → USUARIO(cpf)   |
+| data      | —                   |
+| hora      | —                   |
+
+- A chave primária composta (id_viagem, ordem) impede que uma mesma viagem tenha dois pontos com a mesma posição.
+- A ordem dos pontos deve representar a sequência efetiva do percurso.
+- A origem e o destino da viagem não devem ser confundidos com pontos intermediários.
+
+## **4. PONTO_INTERMEDIARIO**
+
+| Atributo  | Chave                      |
+| --------- | -------------------------- |
+| id_viagem | PK, FK → VIAGEM(id_viagem) |
+| ordem     | PK                         |
+| local     | —                          |
+
+- A chave primária composta (id_viagem, ordem) impede que uma mesma viagem tenha dois pontos com a mesma posição.
+- A ordem dos pontos deve representar a sequência efetiva do percurso.
+- A origem e o destino da viagem não devem ser confundidos com pontos intermediários.
+
+## **5. SOLICITACAO**
+
+| Atributo    | Chave                  |
+| ----------- | ---------------------- |
+| id_solic    | PK                     |
+| id_viagem   | FK → VIAGEM(id_viagem) |
+| cpf_pas     | FK → USUARIO(cpf)      |
+| embarque    | —                      |
+| desembarque | —                      |
+| data        | —                      |
+| hora        | —                      |
+| estado      | —                      |
+
+- Cada solicitação pertence a uma única viagem e a um único passageiro.
+- O passageiro não pode solicitar participação em uma viagem da qual ele próprio é o motorista.
+- O atributo estado deve aceitar apenas valores previstos, como Pendente, Aceita, Recusada e Cancelada.
+- A data e a hora representam o momento em que a solicitação foi realizada, não o horário da viagem.
+- O local de embarque deve estar no percurso da viagem, assim como o desembarque.
+- O embarque deve ocorrer antes do desembarque, respeitando a sequência do percurso.
+
+
+## **6. RASTREAMENTO**
+
+| Atributo  | Chave                   |
+| --------- | ----------------------- |
+| placa_vei | PK, FK → VEICULO(placa) |
+| data      | PK                      |
+| hora      | PK                      |
+| latitude  | —                       |
+| longitude | —                       |
+
+- A chave primária composta (placa_vei, data, hora) permite registrar várias posições do mesmo veículo em momentos diferentes.
+- Cada registro deve representar uma localização válida do veículo.
+- As coordenadas devem respeitar os limites geográficos: latitude entre -90 e 90 e longitude entre -180 e 180.
+- O acesso aos dados de localização deve ser restrito aos participantes autorizados da viagem.
+
+## **7. AVALIACAO**
+
+| Atributo      | Chave                          |
+| ------------- | ------------------------------ |
+| cpf_avaliador | PK, FK → USUARIO(cpf)          |
+| cpf_avaliado  | PK, FK → USUARIO(cpf)          |
+| id_solic      | PK, FK → SOLICITACAO(id_solic) |
+| nota          | —                              |
+| comentario    | —                              |
+
+
+- O avaliador e o avaliado devem ser participantes efetivos da mesma viagem.
+- Um usuário não pode avaliar a si próprio.
+- A avaliação só pode ser realizada após a conclusão da viagem.
+- A nota deve respeitar o intervalo definido pelo sistema, por exemplo, de 1 a 5.
+- A chave primária composta permite que cada participante avalie o outro uma única vez por solicitação.
+
+
+## **8. CHAT**
+
+| Atributo | Chave                          |
+| -------- | ------------------------------ |
+| id_solic | PK, FK → SOLICITACAO(id_solic) |
+| cpf_emis | PK, FK → USUARIO(cpf)          |
+| cpf_dest | FK → USUARIO(cpf)              |
+| mensagem | —                              |
+| data     | PK                             |
+| hora     | PK                             |
+
+- As mensagens só podem ser trocadas entre os participantes da solicitação correspondente.
+- O emissor e o destinatário devem ser usuários diferentes.
+- O chat deve permanecer disponível durante o período previsto nas regras de negócio: desde a solicitação até o desembarque.
+- A chave primária composta (id_solic, cpf_emis, data, hora) identifica cada mensagem dentro de uma solicitação. Duas mensagens do mesmo emissor não podem ter exatamente o mesmo horário registrado.
+
+## **9. RESERVA**
+
+| Atributo  | Chave                          |
+| --------- | ------------------------------ |
+| id_solic  | PK, FK → SOLICITACAO(id_solic) |
+| cpf_pas   | FK → USUARIO(cpf)              |
+| placa_vei | FK → VEICULO(placa)            |
+
+- Uma reserva só pode existir para uma solicitação aceita.
+- Solicitações pendentes ou recusadas não podem gerar reservas.
+- O CPF do passageiro e a placa do veículo devem corresponder à solicitação e à viagem associadas.
+- A chave primária id_solic garante que uma solicitação gere, no máximo, uma reserva.
+- O cancelamento de uma reserva deve atualizar seu estado ou o estado da solicitação correspondente, conforme a regra de negócio adotada.
+
+# Amostra de Dados:
+
+## **1. USUARIO**
+
+| cpf (PK)       | nome         | email             | senha    | telefone    |
+| -------------- | ------------ | ----------------- | -------- | ----------- |
+| 111.111.111-11 | Carlos Silva | carlos\@email.com | senha123 | 88991110001 |
+| 222.222.222-22 | Ana Souza    | ana\@email.com    | senha456 | 88991110002 |
+| 333.333.333-33 | Pedro Lima   | pedro\@email.com  | senha789 | 88991110003 |
+| 444.444.444-44 | Maria Alves  | maria\@email.com  | senha321 | 88991110004 |
+| 555.555.555-55 | João Costa   | joao\@email.com   | senha654 | 88991110005 |
+
+## **2. VEICULO**
+
+| placa (PK) | modelo  | cap_max | cpf_dono (FK)  |
+| ---------- | ------- | ------- | -------------- |
+| ABC1D23    | Onix    | 5       | 111.111.111-11 |
+| DEF4G56    | HB20    | 5       | 222.222.222-22 |
+| GHI7J89    | Argo    | 5       | 333.333.333-33 |
+| KLM1N23    | Gol     | 5       | 444.444.444-44 |
+| OPQ4R56    | Corolla | 5       | 555.555.555-55 |
+
+## **3. VIAGEM**
+
+| id_viagem (PK) | origem   | destino  | placa_vei (FK) | cpf_mot (FK)   | data       | hora  |
+| -------------- | -------- | -------- | -------------- | -------------- | ---------- | ----- |
+| 1              | Barbalha | Juazeiro | ABC1D23        | 111.111.111-11 | 11/12/2026 | 07:00 |
+| 2              | Crato    | Barbalha | GHI7J89        | 333.333.333-33 | 12/12/2026 | 08:00 |
+| 3              | Juazeiro | Crato    | GHI7J89        | 333.333.333-33 | 13/12/2026 | 09:00 |
+| 4              | Barbalha | Crato    | KLM1N23        | 444.444.444-44 | 14/12/2026 | 10:00 |
+| 5              | Crato    | Juazeiro | OPQ4R56        | 555.555.555-55 | 15/12/2026 | 07:30 |
+
+
+## **4. PONTO_INTERMEDIARIO**
+
+| id_viagem (PK/FK) | ordem (PK) | local              |
+| ----------------- | ---------- | ------------------ |
+| 1                 | 1          | Centro de Barbalha |
+| 1                 | 2          | Lagoa Seca         |
+| 2                 | 1          | Centro do Crato    |
+| 3                 | 1          | São José           |
+| 4                 | 1          | Pimenta            |
+
+## **5. SOLICITACAO**
+
+## **5. SOLICITACAO**
+
+| id_solic (PK) | id_viagem (FK) | cpf_pas (FK)   | embarque        | desembarque  | data       | hora  | estado   |
+| ------------- | -------------- | -------------- | --------------- | ------------ | ---------- | ----- | -------- |
+| 1             | 1              | 222.222.222-22 | Centro Barbalha | Lagoa Seca   | 08/12/2026 | 15:00 | Aceita   |
+| 2             | 2              | 222.222.222-22 | Centro do Crato | Lagoa Seca   | 09/12/2026 | 08:00 | Aceita   |
+| 3             | 3              | 444.444.444-44 | São José        | Centro Crato | 09/12/2026 | 14:00 | Aceita   |
+| 4             | 4              | 555.555.555-55 | Pimenta         | Centro Crato | 10/12/2026 | 17:00 | Recusada |
+| 5             | 5              | 111.111.111-11 | Centro Crato    | Juazeiro     | 11/12/2026 | 18:00 | Pendente |
+| 6             | 4              | 111.111.111-11 | Pimenta         | Centro Crato | 12/12/2026 | 17:00 | Aceita   |
+| 7             | 5              | 444.444.444-44 | Centro Crato    | Juazeiro     | 13/12/2026 | 18:00 | Aceita   
+
+## **6. RASTREAMENTO**
+
+| placa_vei (PK/FK) | data (PK)  | hora (PK) | latitude | longitude |
+| ----------------- | ---------- | --------- | -------- | --------- |
+| ABC1D23           | 11/12/2026 | 07:05     | -7.3100  | -39.3000  |
+| ABC1D23           | 11/12/2026 | 07:10     | -7.3150  | -39.3050  |
+| DEF4G56           | 12/12/2026 | 08:05     | -7.2300  | -39.4100  |
+| GHI7J89           | 13/12/2026 | 09:05     | -7.2100  | -39.3200  |
+| KLM1N23           | 14/12/2026 | 10:05     | -7.2900  | -39.4200  |
+
+## **7. AVALIACAO**
+
+| cpf_avaliador (PK/FK) | cpf_avaliado (PK/FK) | id_solic (PK/FK) | nota | comentario           |
+| --------------------- | -------------------- | ---------------- | ---- | -------------------- |
+| 222.222.222-22        | 111.111.111-11       | 1                | 5    | Motorista pontual    |
+| 111.111.111-11        | 222.222.222-22       | 1                | 5    | Excelente passageira |
+| 333.333.333-33        | 222.222.222-22       | 2                | 4    | Boa viagem           |
+| 444.444.444-44        | 333.333.333-33       | 3                | 5    | Muito atencioso      |
+| 333.333.333-33        | 444.444.444-44       | 3                | 4    | Boa passageira       |
+
+
+## **8. CHAT**
+
+| id_solic (PK/FK) | cpf_emis (PK/FK) | cpf_dest (FK)  | mensagem                  | data       | hora  |
+| ---------------- | ---------------- | -------------- | ------------------------- | ---------- | ----- |
+| 1                | 222.222.222-22   | 111.111.111-11 | Olá, tem vaga?            | 10/12/2026 | 15:00 |
+| 1                | 111.111.111-11   | 222.222.222-22 | Sim, tenho!               | 10/12/2026 | 15:02 |
+| 2                | 222.222.222-22   | 333.333.333-33 | Posso embarcar no centro? | 10/12/2026 | 16:00 |
+| 3                | 444.444.444-44   | 333.333.333-33 | Qual o horário de saída?  | 11/12/2026 | 14:00 |
+| 4                | 555.555.555-55   | 444.444.444-44 | Obrigado pela informação! | 12/12/2026 | 17:00 |
+
+## **9. RESERVA**
+
+| id_solic (PK/FK) | cpf_pas (FK)   | placa_vei (FK) |
+| ---------------- | -------------- | -------------- |
+| 1                | 222.222.222-22 | ABC1D23        |
+| 2                | 222.222.222-22 | GHI7J89        |
+| 3                | 444.444.444-44 | GHI7J89        |
+| 6                | 111.111.111-11 | KLM1N23        |
+| 7                | 444.444.444-44 | OPQ4R56        |
+
+
