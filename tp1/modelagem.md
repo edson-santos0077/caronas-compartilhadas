@@ -22,7 +22,7 @@ O sistema deve permitir que passageiros solicitem participação de uma determin
 
 **RF 06 - Gerenciamento de solicitações**
 
-O sistema deve permitir que o motorista analise as solicitações de participação e decida se recusa ou aceita a solicitação. 
+O sistema deve permitir que o motorista analise as solicitações de participação e decida se recusa ou aceita a solicitação.
 
 **RF 07 - Reserva de vaga em uma viagem**
 
@@ -46,39 +46,39 @@ O sistema deve permitir que usuários com motivo pra desistência possam cancela
 
 # REGRAS DE NEGÓCIO
 
-**RN01**	
+**RN01**
 
 Um usuário poderá atuar como motorista ou passageiro, dependendo da viagem.
 
-**RN02**	
+**RN02**
 
 Um usuário poderá cadastrar mais de um veículo.
 
-**RN03**	
+**RN03**
 
 Cada viagem deverá estar vinculada a um único veículo cadastrado pelo motorista.
 
-**RN04**	
+**RN04**
 
 O número de passageiros confirmados em uma viagem não poderá ultrapassar a capacidade disponível do veículo.
 
-**RN05**	
+**RN05**
 
 Os pontos de embarque e desembarque deverão estar localizados no percurso da viagem.
 
-**RN06**	
+**RN06**
 
 O ponto de embarque deverá ocorrer antes do ponto de desembarque, respeitando a ordem do percurso.
 
-**RN07**	
+**RN07**
 
 A aceitação de uma solicitação pelo motorista deverá reservar uma vaga na viagem.
 
-**RN08**	
+**RN08**
 
 O passageiro deverá confirmar o embarque para registrar sua participação efetiva na viagem.
 
-**RN09**	
+**RN09**
 
 Somente usuários que efetivamente compartilharam uma viagem poderão avaliar uns aos outros.
 
@@ -132,7 +132,7 @@ Qual é a média das avaliações recebidas por um determinado usuário e quais 
 | senha | Chave candidata unido ao email | Obrigatório (NOT NULL) |
 | telefone | - | Obrigatório (NOT NULL) |
 | media_aval | - | Opcional (depende de Usuario ser avaliado) |
-| hist_viagem | - | Opcional (depende de Usuário participar de uma viagem) | 
+| hist_viagem | - | Opcional (depende de Usuário participar de uma viagem) |
 
 ## Viagem
 
@@ -219,12 +219,12 @@ Usuario{
     str email UK "unico (email, senha)"
     str senha UK "unico (email, senha)"
     str teleforne
-    float media_aval 
+    float media_aval
     list[str] hist_viagem
 }
 
 Viagem{
-    int id_viagem PK 
+    int id_viagem PK
     str origem
     str destino
     list[str] pontos_inter
@@ -498,7 +498,7 @@ Solicitacao ||--o| Reserva: "disponibiliza"
 | 4             | 4              | 555.555.555-55 | Pimenta         | Centro Crato | 10/12/2026 | 17:00 | Recusada |
 | 5             | 5              | 111.111.111-11 | Centro Crato    | Juazeiro     | 11/12/2026 | 18:00 | Pendente |
 | 6             | 4              | 111.111.111-11 | Pimenta         | Centro Crato | 12/12/2026 | 17:00 | Aceita   |
-| 7             | 5              | 444.444.444-44 | Centro Crato    | Juazeiro     | 13/12/2026 | 18:00 | Aceita   
+| 7             | 5              | 444.444.444-44 | Centro Crato    | Juazeiro     | 13/12/2026 | 18:00 | Aceita
 
 ## **6. RASTREAMENTO**
 
@@ -541,4 +541,34 @@ Solicitacao ||--o| Reserva: "disponibiliza"
 | 6                | 111.111.111-11 | KLM1N23        |
 | 7                | 444.444.444-44 | OPQ4R56        |
 
+
+## **Entidades Fracas e Hierarquias**
+
+Para representar corretamente a dependência existencial entre os dados e atender às restrições estruturais do projeto, foram definidas as seguintes entidades fracas e decisões de generalização no modelo:
+
+- **PONTO_INTERMEDIARIO (`id_viagem`, `ordem`, `local`):** Entidade fraca que depende existencialmente da entidade forte **VIAGEM**. Como uma parada intermediária não faz sentido isoladamente fora de um trajeto, sua identificação exige a chave estrangeira `id_viagem` combinada com a chave parcial `ordem`, que define a sequência do percurso.
+- **RASTREAMENTO (`placa_vei`, `data`, `hora`, `latitude`, `longitude`):** Entidade fraca vinculada à entidade forte **VEICULO**. Os registros de localização não possuem identificador próprio independente, sendo identificados pela chave estrangeira `placa_vei` somada à chave parcial `(data, hora)` para diferenciar cada posição geográfica capturada ao longo do tempo.
+- **CHAT (`id_solic`, `cpf_emis`, `cpf_dest`, `mensagem`, `data`, `hora`):** Entidade fraca subordinada à entidade forte **SOLICITACAO**, já que o histórico de conversas só existe a partir de uma solicitação de participação (**RN10**). Cada mensagem é identificada pela chave estrangeira `id_solic` em conjunto com a chave parcial `(cpf_emis, data, hora)`.
+- **Ausência de Hierarquia em USUARIO (`cpf`, `nome`, `email`, `senha`, `telefone`):** Optou-se por manter **USUARIO** como uma entidade única, sem especializá-la em subclasses como `MOTORISTA` e `PASSAGEIRO`. Conforme a **RN01**, o mesmo usuário pode atuar nos dois papéis em viagens diferentes e ambos compartilham exatamente os mesmos atributos cadastrais (**RF 01**), sendo o papel exercido definido dinamicamente pelos relacionamentos com **VIAGEM** e **SOLICITACAO**.
+
+
+# **Normalização (3FN)**
+
+## **Tabelas já em conformidade com a Terceira Forma Normal**
+
+As relações abaixo já atendem aos critérios da 1FN, 2FN e 3FN no Esquema Relacional, pois armazenam apenas valores atômicos e mantêm todos os seus atributos não-chave dependentes exclusivamente da chave primária inteira, sem dependências transitivas:
+
+- **USUARIO (`cpf`, `nome`, `email`, `senha`, `telefone`):** Após a remoção da lista de histórico e da média calculada presentes no MER inicial, todos os dados cadastrais são atômicos e dependem única e diretamente da chave primária simples `cpf` (e da chave candidata `email`).
+- **VEICULO (`placa`, `modelo`, `cap_max`, `cpf_dono`):** Possui chave primária simples (`placa`) e atributos indivisíveis que descrevem diretamente o veículo e seu proprietário, sem dependências funcionais entre modelo, capacidade e dono.
+- **PONTO_INTERMEDIARIO (`id_viagem`, `ordem`, `local`):** Cada parada do trajeto é registrada em uma linha própria e o atributo `local` depende da chave composta inteira `(id_viagem, ordem)`, não havendo outros atributos não-chave que gerem transitividade.
+- **SOLICITACAO (`id_solic`, `id_viagem`, `cpf_pas`, `embarque`, `desembarque`, `data`, `hora`, `estado`):** Todos os campos são atômicos e dependem diretamente da chave primária simples `id_solic`, sem que nenhum atributo descritivo determine outro dentro da tabela.
+- **RASTREAMENTO (`placa_vei`, `data`, `hora`, `latitude`, `longitude`):** As coordenadas geográficas são atômicas, dependem integralmente da chave composta `(placa_vei, data, hora)` para localizar o veículo em um instante específico e não possuem dependência entre si.
+- **AVALIACAO (`cpf_avaliador`, `cpf_avaliado`, `id_solic`, `nota`, `comentario`):** Tanto a `nota` quanto o `comentario` são valores atômicos que dependem da combinação completa da chave composta `(cpf_avaliador, cpf_avaliado, id_solic)`, sem dependência funcional entre a nota atribuída e o texto do comentário.
+
+## **Tabelas normalizadas**
+
+As relações abaixo não atendem algum dos critérios de normalização exigidos nas especificações do trabalho:
+
+-**RESERVA (`id_solic`, `cpf_pas`, `placa_vei`):** É redundante e pode ser eliminado, pois repete e é dependente do atributo `estado` da entidade **SOLICITACAO**, mas `estado` não é e nem faz parte da chave primária da entidade **RESERVA**. Sendo assim, viola a 3FN e é desnecessária, mas atendia a 1Fn e 2FN.
+-**
 
