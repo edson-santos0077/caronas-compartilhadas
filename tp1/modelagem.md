@@ -566,7 +566,28 @@ Esta seção apresenta o processo de normalização aplicado ao modelo até a **
 
 ---
 
-## **1. Relações que já atendiam à Terceira Forma Normal**
+## **1. Síntese das Relações: Antes e Depois da Normalização (3FN)**
+
+O quadro comparativo abaixo sintetiza a evolução estrutural de cada relação desde o modelo inicial (MER e Esquema Relacional prévio) até o esquema lógico consolidado na **Terceira Forma Normal (3FN)**:
+
+| Relação | Antes (Não Normalizado / Pré-3FN) | Depois (Esquema em 3FN) | Síntese da Transformação |
+| :--- | :--- | :--- | :--- |
+| **USUARIO** | `USUARIO` (`cpf` [PK], `nome`, `email`, `senha`, `telefone`, `media_aval`, `hist_viagem`) | `USUARIO` (`cpf` [PK], `nome`, `email` [UK], `senha`, `telefone`) | Remoção de `hist_viagem` (lista multivalorada — **1FN**) e `media_aval` (dado derivado — **3FN**), ambos calculados via `VIEW`, além da definição de `email` como chave única simples (`UK`). |
+| **VEICULO** | `VEICULO` (`placa` [PK], `modelo`, `cap_max`, `cpf_dono` [FK]) | `VEICULO` (`placa` [PK], `modelo`, `cap_max`, `cpf_dono` [FK]) | **Sem alterações estruturais:** já atendia integralmente à 1FN, 2FN e 3FN. |
+| **LOCAL** *(Nova)* | *(Não existia; nomes de locais e coordenadas eram repetidos como texto livre)* | `LOCAL` (`id_local` [PK], `nome`, `latitude`, `longitude`) | **Entidade criada:** centraliza cada ponto geográfico e suas coordenadas, evitando repetição e dependências transitivas (**3FN**). |
+| **VIAGEM** | `VIAGEM` (`id_viagem` [PK], `origem`, `destino`, `pontos_inter`, `placa_vei` [FK], `cpf_mot` [FK], `data`, `hora`) | `VIAGEM` (`id_viagem` [PK], `id_origem` [FK], `id_destino` [FK], `placa_vei` [FK], `data`, `hora`) | Extração de `pontos_inter` (**1FN**), vínculo de origem e destino com `LOCAL` (`id_origem`, `id_destino`) e remoção de `cpf_mot` pela dependência transitiva `id_viagem → placa_vei → cpf_dono` (**3FN**). |
+| **PONTO_INTERMEDIARIO** | Atributo multivalorado `pontos_inter` em `VIAGEM` *(ou `PONTO_INTERMEDIARIO` (`id_viagem` [PK, FK], `ordem` [PK], `local`) no esquema prévio)* | `PONTO_INTERMEDIARIO` (`id_viagem` [PK, FK], `ordem` [PK], `id_local` [FK]) | Decomposição da lista de paradas em tuplas atômicas (**1FN**) e substituição do texto `local` pela chave estrangeira `id_local` referenciando `LOCAL` (**3FN**). |
+| **SOLICITACAO** | `SOLICITACAO` (`id_solic` [PK], `id_viagem` [FK], `cpf_pas` [FK], `embarque`, `desembarque`, `data`, `hora`, `estado`) | `SOLICITACAO` (`id_solic` [PK], `id_viagem` [FK], `cpf_pas` [FK], `id_embarque` [FK], `id_desembarque` [FK], `data`, `hora`, `estado`) | Substituição dos campos textuais `embarque` e `desembarque` pelas chaves estrangeiras `id_embarque` e `id_desembarque` referenciando `LOCAL` (**3FN**). |
+| **RASTREAMENTO** | `RASTREAMENTO` (`placa_vei` [PK, FK], `latitude` [PK], `longitude` [PK], `data` [PK], `hora` [PK]) | `RASTREAMENTO` (`placa_vei` [PK, FK], `data` [PK], `hora` [PK], `latitude`, `longitude`) | **Sem alterações de colunas:** mantém-se em **3FN**, restringindo a chave primária composta a `(placa_vei, data, hora)` e deixando as coordenadas como atributos descritivos. |
+| **AVALIACAO** | `AVALIACAO` (`cpf_avaliador` [PK, FK], `cpf_avaliado` [PK, FK], `id_solic` [PK, FK], `nota`, `comentario`) | `AVALIACAO` (`cpf_avaliador` [PK, FK], `cpf_avaliado` [PK, FK], `id_solic` [PK, FK], `nota`, `comentario`) | **Sem alterações estruturais:** já atendia integralmente à 1FN, 2FN e 3FN. |
+| **CHAT** | `CHAT` (`id_solic` [PK, FK], `cpf_emis` [PK, FK], `cpf_dest` [FK], `mensagem`, `data` [PK], `hora` [PK]) | `CHAT` (`id_solic` [PK, FK], `cpf_emis` [PK, FK], `mensagem`, `data` [PK], `hora` [PK]) | Remoção do atributo redundante `cpf_dest` devido à dependência parcial `{id_solic, cpf_emis} → {cpf_dest}` (**2FN**). |
+| **RESERVA** *(Removida)* | `RESERVA` (`id_solic` [PK, FK], `cpf_pas` [FK], `placa_vei` [FK]) | *(Tabela eliminada)* | Excluída por dependência transitiva (`id_solic → id_viagem → placa_vei`) e redundância com o estado `Aceita` de `SOLICITACAO` (**3FN**). |
+
+Com essas transformações, o modelo deixa de possuir 8 relações com redundâncias e atributos multivalorados para consolidar-se em **9 relações normalizadas em 3FN** (`USUARIO`, `VEICULO`, `LOCAL`, `VIAGEM`, `PONTO_INTERMEDIARIO`, `SOLICITACAO`, `RASTREAMENTO`, `AVALIACAO` e `CHAT`).
+
+---
+
+## **2. Relações que já atendiam à Terceira Forma Normal**
 
 As entidades abaixo já satisfaziam integralmente os critérios da 1FN, 2FN e 3FN no Esquema Relacional, não exigindo decomposição ou remoção de atributos:
 
@@ -576,9 +597,9 @@ As entidades abaixo já satisfaziam integralmente os critérios da 1FN, 2FN e 3F
 
 ---
 
-## **2. Relações Transformadas, Criadas ou Removidas na Normalização**
+## **3. Relações Transformadas, Criadas ou Removidas na Normalização**
 
-### **2.1. USUARIO (Ajuste de 1FN e 3FN — Remoção de atributo multivalorado e dado derivado)**
+### **3.1. USUARIO (Ajuste de 1FN e 3FN — Remoção de atributo multivalorado e dado derivado)**
 
 - **Problema identificado:** No MER e na Amostra de Dados inicial, `USUARIO` incluía `hist_viagem` (lista multivalorada de viagens, violando a **1FN**) e `media_aval` (média calculada a partir da tabela `AVALIACAO`, violando a **3FN** por dependência transitiva/derivada).
 - **Solução aplicada:** Remoção de `hist_viagem` e `media_aval` da tabela física, mantendo apenas os atributos cadastrais atômicos. Ambas as informações passam a ser obtidas dinamicamente no SGBD por meio de **Visões (`VIEW`)** sobre `VIAGEM`, `VEICULO`, `SOLICITACAO` e `AVALIACAO`.
@@ -605,7 +626,7 @@ As entidades abaixo já satisfaziam integralmente os critérios da 1FN, 2FN e 3F
 
 ---
 
-### **2.2. LOCAL (Nova Entidade — Prevenção de Dependência Transitiva na 3FN)**
+### **3.2. LOCAL (Nova Entidade — Prevenção de Dependência Transitiva na 3FN)**
 
 - **Problema identificado:** Armazenar descrições textuais de endereços e suas respectivas coordenadas geográficas diretamente nas tabelas `VIAGEM`, `PONTO_INTERMEDIARIO` e `SOLICITACAO` geraria repetição de localidades e dependências transitivas (ex.: `id_viagem → origem → {latitude, longitude}`), violando a **3FN**.
 - **Solução aplicada:** Criação da entidade auxiliar **LOCAL**, centralizando cada ponto geográfico uma única vez com identificador próprio (`id_local`), nome e coordenadas atômicas.
@@ -634,7 +655,7 @@ As entidades abaixo já satisfaziam integralmente os critérios da 1FN, 2FN e 3F
 
 ---
 
-### **2.3. VIAGEM (Ajuste de 1FN e 3FN — Decomposição de lista e remoção de dependência transitiva)**
+### **3.3. VIAGEM (Ajuste de 1FN e 3FN — Decomposição de lista e remoção de dependência transitiva)**
 
 - **Problema identificado:**
   1. **1FN:** Continha o atributo multivalorado `pontos_inter` no MER e na Amostra de Dados inicial.
@@ -664,7 +685,7 @@ As entidades abaixo já satisfaziam integralmente os critérios da 1FN, 2FN e 3F
 
 ---
 
-### **2.4. PONTO_INTERMEDIARIO (Ajuste de 1FN e 3FN — Decomposição do percurso e referência a LOCAL)**
+### **3.4. PONTO_INTERMEDIARIO (Ajuste de 1FN e 3FN — Decomposição do percurso e referência a LOCAL)**
 
 - **Problema identificado:** No modelo inicial, os pontos intermediários formavam uma lista dentro de `VIAGEM` (**1FN**) e, no Esquema Relacional prévio, armazenavam o nome do local em texto livre.
 - **Solução aplicada:** Cada parada passou a ocupar uma linha atômica identificada pela chave composta `(id_viagem, ordem)`, substituindo o texto `local` pela chave estrangeira `id_local` referenciando **LOCAL**.
@@ -689,7 +710,7 @@ As entidades abaixo já satisfaziam integralmente os critérios da 1FN, 2FN e 3F
 
 ---
 
-### **2.5. SOLICITACAO (Ajuste de 3FN — Padronização geográfica via LOCAL)**
+### **3.5. SOLICITACAO (Ajuste de 3FN — Padronização geográfica via LOCAL)**
 
 - **Problema identificado:** Os campos `embarque` e `desembarque` eram armazenados como strings livres, permitindo divergências de grafia (ex.: `"Centro Barbalha"` vs. `"Centro de Barbalha"`) e impedindo o vínculo direto com coordenadas geográficas.
 - **Solução aplicada:** Substituição de `embarque` e `desembarque` pelas chaves estrangeiras `id_embarque` e `id_desembarque`, ambas referenciando `LOCAL(id_local)`.
@@ -721,7 +742,7 @@ As entidades abaixo já satisfaziam integralmente os critérios da 1FN, 2FN e 3F
 
 ---
 
-### **2.6. CHAT (Ajuste de 2FN — Eliminação de dependência parcial)**
+### **3.6. CHAT (Ajuste de 2FN — Eliminação de dependência parcial)**
 
 - **Problema identificado:** A chave primária composta é `{id_solic, cpf_emis, data, hora}`. Como cada solicitação (`id_solic`) envolve exclusivamente dois participantes (o passageiro em `SOLICITACAO.cpf_pas` e o motorista em `VEICULO.cpf_dono`), apenas parte da chave (`{id_solic, cpf_emis}`) já determina unicamente quem é o destinatário (`{id_solic, cpf_emis} → {cpf_dest}`), caracterizando violação da **2FN**.
 - **Solução aplicada:** Remoção do atributo redundante `cpf_dest`.
@@ -748,26 +769,10 @@ As entidades abaixo já satisfaziam integralmente os critérios da 1FN, 2FN e 3F
 
 ---
 
-### **2.7. RESERVA (Eliminação por Redundância e Violação da 3FN)**
+### **3.7. RESERVA (Eliminação por Redundância e Violação da 3FN)**
 
 - **Problema identificado:** A tabela `RESERVA (id_solic, cpf_pas, placa_vei)` atendia à 1FN e à 2FN, mas violava a **3FN** e era estruturalmente redundante. O identificador `id_solic` já determina `cpf_pas` e `id_viagem` em `SOLICITACAO`, e `id_viagem` determina `placa_vei` em `VIAGEM` (`id_solic → id_viagem → placa_vei`), além de duplicar a informação de vaga confirmada já representada por `SOLICITACAO.estado = 'Aceita'`.
 - **Solução aplicada:** Exclusão completa da tabela `RESERVA` no modelo normalizado. O controle de vagas confirmadas passa a ser realizado diretamente pela relação `SOLICITACAO` (`estado = 'Aceita'`).
-
----
-
-## **3. Síntese das Relações Resultantes em 3FN**
-
-Após a aplicação de todas as etapas de normalização, o esquema lógico final do sistema consolida-se nas **9 relações** abaixo:
-
-1. **USUARIO** (`cpf` [PK], `nome`, `email` [UK], `senha`, `telefone`)
-2. **VEICULO** (`placa` [PK], `modelo`, `cap_max`, `cpf_dono` [FK])
-3. **LOCAL** (`id_local` [PK], `nome`, `latitude`, `longitude`)
-4. **VIAGEM** (`id_viagem` [PK], `id_origem` [FK], `id_destino` [FK], `placa_vei` [FK], `data`, `hora`)
-5. **PONTO_INTERMEDIARIO** (`id_viagem` [PK, FK], `ordem` [PK], `id_local` [FK])
-6. **SOLICITACAO** (`id_solic` [PK], `id_viagem` [FK], `cpf_pas` [FK], `id_embarque` [FK], `id_desembarque` [FK], `data`, `hora`, `estado`)
-7. **RASTREAMENTO** (`placa_vei` [PK, FK], `data` [PK], `hora` [PK], `latitude`, `longitude`)
-8. **AVALIACAO** (`cpf_avaliador` [PK, FK], `cpf_avaliado` [PK, FK], `id_solic` [PK, FK], `nota`, `comentario`)
-9. **CHAT** (`id_solic` [PK, FK], `cpf_emis` [PK, FK], `mensagem`, `data` [PK], `hora` [PK])
 
 ---
 
