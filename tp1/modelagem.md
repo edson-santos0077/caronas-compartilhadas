@@ -816,6 +816,42 @@ As entidades abaixo já satisfaziam integralmente os critérios da 1FN, 2FN e 3F
 
 ---
 
-# **Consultas em linguagem natural no Esquema Normalizado (3FN)**
+# **Consultas em Linguagem Natural no Esquema Normalizado (3FN)**
 
-##??
+## **Consulta 01**
+> **Pergunta:** Quais viagens estão disponíveis para uma determinada origem e destino, considerando também os pontos intermediários do percurso?
+
+- **Resolução (3FN):** Identifica embarque e desembarque em **LOCAL** (`id_local`) e monta a sequência ordenada do trajeto unindo `id_origem`, **PONTO_INTERMEDIARIO** (`ordem`) e `id_destino` de **VIAGEM**. Filtra as viagens em que o embarque antecede o desembarque (**RN05**, **RN06**) e cujo saldo de vagas (`VEICULO.cap_max - 1` menos solicitações confirmadas em **SOLICITACAO**) seja maior que zero (**RN04**).
+- **Exemplo:** De **Centro de Barbalha** para **Juazeiro**, retorna a **Viagem 1** (`01/12/2026`, com **3 vagas** disponíveis).
+
+---
+
+## **Consulta 02**
+> **Pergunta:** Quantas vagas ainda estão disponíveis em cada viagem cadastrada, considerando a capacidade do veículo e as reservas confirmadas?
+
+- **Resolução (3FN):** Com a remoção de `RESERVA` na 3FN, obtém a capacidade útil de passageiros em **VEICULO** (`cap_max - 1`) vinculado a **VIAGEM** (`placa_vei`) e subtrai o total de solicitações confirmadas registradas para aquela viagem em **SOLICITACAO**.
+- **Exemplo:** Na **Viagem 1** (veículo `ABC1D23`, `cap_max = 5`), desconta-se o motorista (4 vagas) e 1 solicitação confirmada, restando **3 vagas disponíveis**.
+
+---
+
+## **Consulta 03**
+> **Pergunta:** Quais passageiros estão confirmados em uma determinada viagem e quais são seus respectivos pontos de embarque e desembarque?
+
+- **Resolução (3FN):** Filtra **SOLICITACAO** pela viagem (`id_viagem`) e pelos estados confirmados (`Aceita` ou `Concluída`), cruzando `cpf_pas` com **USUARIO** para identificar o passageiro e `id_embarque` e `id_desembarque` com **LOCAL** para obter os nomes das paradas.
+- **Exemplo:** Na **Viagem 1**, retorna **Ana Souza**, com embarque em **Centro de Barbalha** e desembarque em **Lagoa Seca**.
+
+---
+
+## **Consulta 04**
+> **Pergunta:** Quais viagens um determinado usuário já participou, identificando se atuou como motorista ou passageiro?
+
+- **Resolução (3FN):** Substitui o atributo multivalorado `hist_viagem` (removido na 1FN) unindo as viagens vinculadas aos veículos do usuário (`VEICULO.cpf_dono` em **VIAGEM**, já que `cpf_mot` foi removido na 3FN) como **Motorista**, e suas solicitações concluídas em **SOLICITACAO** (`cpf_pas`) como **Passageiro**, complementando os locais via **LOCAL**.
+- **Exemplo:** Para **Carlos Silva** (`111.111.111-11`), retorna a **Viagem 1** como **Motorista** e a **Viagem 4** como **Passageiro**.
+
+---
+
+## **Consulta 05**
+> **Pergunta:** Qual é a média das avaliações recebidas por um determinado usuário e quais comentários foram registrados sobre ele?
+
+- **Resolução (3FN):** Substitui o atributo derivado `media_aval` (removido na 3FN) calculando a média aritmética de `nota` em **AVALIACAO** para o usuário avaliado (`cpf_avaliado`) e listando os respectivos comentários junto à identificação do autor (`cpf_avaliador` em **USUARIO**).
+- **Exemplo:** Para **Ana Souza** (`222.222.222-22`), calcula média **4,5** e exibe os comentários *"Excelente passageira"* (nota 5, Carlos Silva) e *"Boa viagem"* (nota 4, Pedro Lima).
