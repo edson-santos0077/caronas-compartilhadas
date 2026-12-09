@@ -128,24 +128,41 @@ Qual é a média das avaliações recebidas por um determinado usuário e quais 
 | :------: | :---: | :----: |
 | cpf | PK | Identificador único; Obrigatório (NOT NULL) |
 | nome | - | Obrigatório (NOT NULL) |
-| email | Chave candidata unido à senha | Obrigatório (NOT NULL) |
-| senha | Chave candidata unido ao email | Obrigatório (NOT NULL) |
+| email | UK | Obrigatório (NOT NULL) |
+| senha | - | Obrigatório (NOT NULL) |
 | telefone | - | Obrigatório (NOT NULL) |
 | media_aval | - | Opcional (depende de Usuario ser avaliado) |
 | hist_viagem | - | Opcional (depende de Usuário participar de uma viagem) |
+
+## Local
+
+| Atributo | Chave | Regras |
+| :------: | :---: | :----: |
+| id_local | PK | Identificador único, Obrigatório (NOT NULL) |
+| nome | - | Obrigatório (NOT NULL) |
+| latitude | - | Obrigatório (NOT NULL) |
+| longitude | - | Obrigatório (NOT NULL) |
 
 ## Viagem
 
 | Atributo | Chave | Regras |
 | :------: | :---: | :----: |
 | id_viagem | PK | Identificador único, Obrigatório (NOT NULL) |
-| origem | - | Obrigatório (NOT NULL) |
-| destino | - | Obrigatório (NOT NULL) |
-| pontos_inter | - | Opcional |
+| id_origem | FK | Obrigatório (NOT NULL), Referencia Local |
+| id_destino | FK | Obrigatório (NOT NULL), Referencia Local |
 | placa_vei | FK | Obrigatório (NOT NULL); Referencia Veiculo |
-| cpf_mot | FK | Obrigatório (NOT NULL); Referencia Usuário |
 | data | - | Obrigatório (NOT NULL) |
 | hora | - | Obrigatório (NOT NULL) |
+
+## Ponto_Intermediario
+
+| Atributo | Chave | Regras |
+| :------: | :---: | :----: |
+| id_viagem | FK/PK composta | Obrigatório (NOT NULL), Referencia Viagem |
+| ordem | PK composta | Obrigatório (NOT NULL) |
+| id_local | FK | Obrigatório (NOT NULL), Referencia LOCAL |
+
+
 
 ## Veiculo
 
@@ -153,8 +170,8 @@ Qual é a média das avaliações recebidas por um determinado usuário e quais 
 | :------: | :---: | :----: |
 | placa | PK | Identificador único; Obrigatório (NOT NULL) |
 | modelo | - | Obrigatório (NOT NULL) |
-| cap_max | - | Obrigatório (NOT NULL); int > 0; Deve levar em conta uma vaga já ocupada (motorista) |
-| cpf_dono | - | Obrigatório (NOT NULL); Referencia Usuario |
+| cap_max | - | Obrigatório (NOT NULL); int > 0; Define o limite de passageiros (lim_pas = cap_max - 1) |
+| cpf_dono | FK | Obrigatório (NOT NULL); Referencia Usuario |
 
 ## Solicitacao
 
@@ -162,19 +179,21 @@ Qual é a média das avaliações recebidas por um determinado usuário e quais 
 | :------: | :---: | :----: |
 | id_solic | PK | Identificador único; Obrigatório (NOT NULL) |
 | id_viagem | FK | Obrigatório (NOT NULL); Referencia Viagem |
-| cpf_pas | FK | Obrigatório (NOT NULL) |
-| embarque | - | Obrigatório (NOT NULL) |
-| desembarque | - | Obrigatório (NOT NULL) |
+| cpf_pas | FK | Obrigatório (NOT NULL), Referencia Usuario |
+| id_embarque | FK | Obrigatório (NOT NULL), Referencia Local |
+| id_desembarque | FK | Obrigatório (NOT NULL), Referencia Local |
 | data | - | Obrigatório (NOT NULL) |
 | hora | - | Obrigatório (NOT NULL) |
+| estado | - | Obrigatório (NOT NULL) |
 
 ## Rastreamento
 
 | Atributo | Chave | Regras |
 | :------: | :---: | :----: |
-| placa_vei | FK/PK composta | Obrigatório (NOT NULL) |
-| latitude | PK composta | Obrigatório (NOT NULL) |
-| longitude | PK composta | Obrigatório (NOT NULL) |
+| placa_vei | FK/PK composta | Obrigatório (NOT NULL), Referencia Veiculo |
+| id_viagem | FK | Obrigatório (NOT NULL), Referencia Viagem |
+| latitude | - | Obrigatório (NOT NULL) |
+| longitude | - | Obrigatório (NOT NULL) |
 | data | PK composta | Obrigatório (NOT NULL) |
 | hora | PK composta | Obrigatório (NOT NULL) |
 
@@ -194,18 +213,9 @@ Qual é a média das avaliações recebidas por um determinado usuário e quais 
 | :------: | :---: | :----: |
 | id_solic | FK/PK composta | Obrigatório (NOT NULL); Referencia Solicitacao |
 | cpf_emis | FK/PK composta | Obrigatório (NOT NULL); Referencia Usuario |
-| cpf_dest | FK/PK composta | Obrigatório (NOT NULL); Referencia Usuario |
-| mensagem | PK composta | Obrigatório (NOT NULL) |
+| mensagem | - | Obrigatório (NOT NULL) |
 | data | PK composta | Obrigatório (NOT NULL) |
 | hora | PK composta | Obrigatório (NOT NULL) |
-
-## Reserva
-
-| Atributo | Chave | Regras |
-| :------: | :---: | :----: |
-| cpf_pas | FK/PK composta | Obrigatório (NOT NULL); Referencia Usuario |
-| placa_vei | FK/PK composta | Obrigatório (NOT NULL); Referencia Veiculo |
-| id_solic | FK/PK composta | Obrigatório (NOT NULL); Referencia Solicitacao |
 
 # Diagrama Entidade-Relacionamento (DER) - Notação Crow's Foot
 
