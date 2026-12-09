@@ -353,9 +353,10 @@ Solicitacao ||--o| Reserva: "disponibiliza"
 | data      | —                   |
 | hora      | —                   |
 
-- A chave primária composta (id_viagem, ordem) impede que uma mesma viagem tenha dois pontos com a mesma posição.
-- A ordem dos pontos deve representar a sequência efetiva do percurso.
-- A origem e o destino da viagem não devem ser confundidos com pontos intermediários.
+- A chave primária `id_viagem` é única e identifica cada viagem cadastrada no sistema.
+- Os locais de `origem` e `destino` são obrigatórios e devem ser diferentes entre si.
+- Cada viagem deve estar vinculada a um único veículo cadastrado (`placa_vei`), pertencente ao motorista responsável (`cpf_mot = cpf_dono` do veículo).
+- A `data` e a `hora` da viagem são obrigatórias e devem representar um momento válido para a realização do trajeto, sem conflito de horário para o mesmo veículo ou motorista.
 
 ## **4. PONTO_INTERMEDIARIO**
 
