@@ -568,5 +568,14 @@ As relações abaixo atendem integralmente aos critérios da 1FN, 2FN e 3FN no E
 As relações abaixo ainda apresentam violações às formas normais no Esquema Relacional atual e requerem os seguintes ajustes para atingir a 3FN:
 
 - **VIAGEM (`id_viagem`, `id_origem`, `id_destino`, `placa_vei`, `cpf_mot`, `data`, `hora`):** Já atende à 1FN (após a extração de `pontos_inter` para `PONTO_INTERMEDIARIO`) e à 2FN, além de referenciar **LOCAL** via `id_origem` e `id_destino` para evitar dependências transitivas com coordenadas geográficas. Contudo, ainda viola a **3FN** por dependência transitiva: como a regra do sistema estabelece que o motorista da viagem deve ser obrigatoriamente o dono do veículo (`cpf_mot = cpf_dono`), ocorre a transitividade `id_viagem → placa_vei → cpf_mot`. Para corrigir, deve-se remover `cpf_mot` de `VIAGEM` (obtendo-o via `VEICULO`).
-- **CHAT (`id_solic`, `cpf_emis`, `cpf_dest`, `mensagem`, `data`, `hora`):** Atende à 1FN, mas viola a **2FN** por dependência parcial. Como cada solicitação (`id_solic`) envolve apenas duas pessoas (o passageiro e o motorista), o subconjunto `{id_solic, cpf_emis}` da chave primária composta `{id_solic, cpf_emis, data, hora}` já determina unicamente quem é o destinatário (`{id_solic, cpf_emis} → {cpf_dest}`). Para corrigir, basta remover o atributo redundante `cpf_dest`.
 - **RESERVA (`id_solic`, `cpf_pas`, `placa_vei`):** Atende à 1FN e à 2FN, mas viola a **3FN** e é redundante. O identificador `id_solic` já determina `cpf_pas` e `id_viagem` em `SOLICITACAO`, e `id_viagem` determina `placa_vei` em `VIAGEM` (`id_solic → id_viagem → placa_vei`), além de repetir o controle de vaga já representado por `SOLICITACAO.estado = 'Aceita'`. Para corrigir, a tabela deve ser removida do esquema. `SOLICITACAO` também pode restringir e ser usada para consultar a lotação atual pela mesma ordem transitiva (`id_solic → id_viagem → placa_vei`), o que viabiliza a Consulta 02 e o RF 07.
+
+- **CHAT (`id_solic`, `cpf_emis`, `cpf_dest`, `mensagem`, `data`, `hora`):** Atende à 1FN, mas viola a **2FN** por dependência parcial. Como cada solicitação (`id_solic`) envolve apenas duas pessoas (o passageiro e o motorista), o subconjunto `{id_solic, cpf_emis}` da chave primária composta `{id_solic, cpf_emis, data, hora}` já determina unicamente quem é o destinatário (`{id_solic, cpf_emis} → {cpf_dest}`). Para corrigir, basta remover o atributo redundante `cpf_dest`.
+
+| id_solic (PK/FK) | cpf_emis (PK/FK) | mensagem                    | data       | hora  |
+| ---------------- | ---------------- | --------------------------- | ---------- | ----- |
+| 1                | 222.222.222-22   | Olá, tem vaga?              | 25/11/2026 | 15:00 |
+| 1                | 111.111.111-11   | Sim, tenho!                 | 25/11/2026 | 15:02 |
+| 2                | 222.222.222-22   | Posso embarcar no centro?   | 26/11/2026 | 08:10 |
+| 3                | 444.444.444-44   | Qual o horário de saída?    | 27/11/2026 | 14:00 |
+| 5                | 111.111.111-11   | Ainda há vagas disponíveis? | 11/12/2026 | 18:00 |
