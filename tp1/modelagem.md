@@ -289,7 +289,6 @@ Chat{
 
     int id_solic FK,PK "Solicitacao(id_solic)"
     str cpf_emis FK,PK "Usuario(cpf)"
->>>>>>> dcf625106dd5a7b5bfb68d847e4e5cb38c918aec
     str data PK
     str hora PK
     str mensagem
