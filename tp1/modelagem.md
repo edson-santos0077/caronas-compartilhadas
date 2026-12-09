@@ -383,7 +383,7 @@ Solicitacao ||--o| Reserva: "disponibiliza"
 
 - Cada solicitação pertence a uma única viagem e a um único passageiro.
 - O passageiro não pode solicitar participação em uma viagem da qual ele próprio é o motorista.
-- O atributo estado deve aceitar apenas valores previstos, como Pendente, Aceita, Recusada e Cancelada.
+- O atributo estado deve aceitar apenas valores previstos, como Pendente, Aceita, Concluída, Recusada e Cancelada.
 - A data e a hora representam o momento em que a solicitação foi realizada, não o horário da viagem.
 - O local de embarque deve estar no percurso da viagem, assim como o desembarque.
 - O embarque deve ocorrer antes do desembarque, respeitando a sequência do percurso.
@@ -462,7 +462,7 @@ Solicitacao ||--o| Reserva: "disponibiliza"
 | 222.222.222-22 | Ana Souza    | ana\@email.com    | senha456 | 88991110002 | 4.5        | 1, 2        |
 | 333.333.333-33 | Pedro Lima   | pedro\@email.com  | senha789 | 88991110003 | 4.5        | 2, 3        |
 | 444.444.444-44 | Maria Alves  | maria\@email.com  | senha321 | 88991110004 | 4.5        | 3, 4        |
-| 555.555.555-55 | João Costa   | joao\@email.com   | senha654 | 88991110005 | —          | 5           |
+| 555.555.555-55 | João Costa   | joao\@email.com   | senha654 | 88991110005 | —          | —           |
 
 ## **2. VIAGEM**
 
@@ -496,15 +496,15 @@ Solicitacao ||--o| Reserva: "disponibiliza"
 
 ## **5. SOLICITACAO**
 
-| id_solic (PK) | id_viagem (FK) | cpf_pas (FK)   | embarque           | desembarque | data       | hora  | estado   |
-| ------------- | -------------- | -------------- | ------------------ | ----------- | ---------- | ----- | -------- |
-| 1             | 1              | 222.222.222-22 | Centro de Barbalha | Lagoa Seca  | 25/11/2026 | 15:00 | Aceita   |
-| 2             | 2              | 222.222.222-22 | Centro do Crato    | Barbalha    | 26/11/2026 | 08:00 | Aceita   |
-| 3             | 3              | 444.444.444-44 | São José           | Crato       | 27/11/2026 | 14:00 | Aceita   |
-| 4             | 4              | 555.555.555-55 | Pimenta            | Crato       | 28/11/2026 | 17:00 | Recusada |
-| 5             | 5              | 111.111.111-11 | Crato              | Juazeiro    | 11/12/2026 | 18:00 | Pendente |
-| 6             | 4              | 111.111.111-11 | Pimenta            | Crato       | 29/11/2026 | 17:00 | Aceita   |
-| 7             | 5              | 444.444.444-44 | Crato              | Juazeiro    | 12/12/2026 | 18:00 | Aceita   |
+| id_solic (PK) | id_viagem (FK) | cpf_pas (FK)   | embarque           | desembarque | data       | hora  | estado    |
+| ------------- | -------------- | -------------- | ------------------ | ----------- | ---------- | ----- | --------  |
+| 1             | 1              | 222.222.222-22 | Centro de Barbalha | Lagoa Seca  | 25/11/2026 | 15:00 | Concluida |
+| 2             | 2              | 222.222.222-22 | Centro do Crato    | Barbalha    | 26/11/2026 | 08:00 | Concluida |
+| 3             | 3              | 444.444.444-44 | São José           | Crato       | 27/11/2026 | 14:00 | Concluida |
+| 4             | 4              | 555.555.555-55 | Pimenta            | Crato       | 28/11/2026 | 17:00 | Recusada  |
+| 5             | 5              | 111.111.111-11 | Crato              | Juazeiro    | 11/12/2026 | 18:00 | Pendente  |
+| 6             | 4              | 111.111.111-11 | Pimenta            | Crato       | 29/11/2026 | 17:00 | Aceite    |
+| 7             | 5              | 444.444.444-44 | Crato              | Juazeiro    | 12/12/2026 | 18:00 | Aceita    |
 
 ## **6. RASTREAMENTO**
 
@@ -728,15 +728,15 @@ As entidades abaixo já satisfaziam integralmente os critérios da 1FN, 2FN e 3F
 
 **Amostra de Dados Normalizada — SOLICITACAO**
 
-| id_solic (PK) | id_viagem (FK) | cpf_pas (FK)   | id_embarque (FK) | id_desembarque (FK) | data       | hora  | estado   |
-| ------------- | -------------- | -------------- | ---------------- | ------------------- | ---------- | ----- | -------- |
-| 1             | 1              | 222.222.222-22 | 4                | 5                   | 25/11/2026 | 15:00 | Aceita   |
-| 2             | 2              | 222.222.222-22 | 6                | 1                   | 26/11/2026 | 08:00 | Aceita   |
-| 3             | 3              | 444.444.444-44 | 7                | 3                   | 27/11/2026 | 14:00 | Aceita   |
-| 4             | 4              | 555.555.555-55 | 8                | 3                   | 28/11/2026 | 17:00 | Recusada |
-| 5             | 5              | 111.111.111-11 | 3                | 2                   | 11/12/2026 | 18:00 | Pendente |
-| 6             | 4              | 111.111.111-11 | 8                | 3                   | 29/11/2026 | 17:00 | Aceita   |
-| 7             | 5              | 444.444.444-44 | 3                | 2                   | 12/12/2026 | 18:00 | Aceita   |
+| id_solic (PK) | id_viagem (FK) | cpf_pas (FK)   | id_embarque (FK) | id_desembarque (FK) | data       | hora  | estado    |
+| ------------- | -------------- | -------------- | ---------------- | ------------------- | ---------- | ----- | --------  |
+| 1             | 1              | 222.222.222-22 | 4                | 5                   | 25/11/2026 | 15:00 | Concluida |
+| 2             | 2              | 222.222.222-22 | 6                | 1                   | 26/11/2026 | 08:00 | Concluida |
+| 3             | 3              | 444.444.444-44 | 7                | 3                   | 27/11/2026 | 14:00 | Concluida |
+| 4             | 4              | 555.555.555-55 | 8                | 3                   | 28/11/2026 | 17:00 | Recusada  |
+| 5             | 5              | 111.111.111-11 | 3                | 2                   | 11/12/2026 | 18:00 | Pendente  |
+| 6             | 4              | 111.111.111-11 | 8                | 3                   | 29/11/2026 | 17:00 | Aceita    |
+| 7             | 5              | 444.444.444-44 | 3                | 2                   | 12/12/2026 | 18:00 | Aceita    |
 
 ---
 
