@@ -483,8 +483,8 @@ Usuario ||--|{ Chat: "é motorista em"
 | -------------- | ------------ | ----------------- | -------- | ----------- | ---------- | ----------- |
 | 111.111.111-11 | Carlos Silva | carlos\@email.com | senha123 | 88991110001 | 5.0        | 1           |
 | 222.222.222-22 | Ana Souza    | ana\@email.com    | senha456 | 88991110002 | 4.5        | 1, 2        |
-| 333.333.333-33 | Pedro Lima   | pedro\@email.com  | senha789 | 88991110003 | 4.5        | 2, 3        |
-| 444.444.444-44 | Maria Alves  | maria\@email.com  | senha321 | 88991110004 | 4.5        | 3, 4        |
+| 333.333.333-33 | Pedro Lima   | pedro\@email.com  | senha789 | 88991110003 | 5.0        | 2, 3        |
+| 444.444.444-44 | Maria Alves  | maria\@email.com  | senha321 | 88991110004 | 4.0        | 3, 4        |
 | 555.555.555-55 | João Costa   | joao\@email.com   | senha654 | 88991110005 | —          | —           |
 
 ## **2. VIAGEM**
