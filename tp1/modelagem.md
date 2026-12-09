@@ -120,7 +120,7 @@ Quais viagens um determinado usuário já participou, identificando se atuou com
 
 Qual é a média das avaliações recebidas por um determinado usuário e quais comentários foram registrados sobre ele?
 
-# Modelo Entidade-Relacionamento (MER) em tabelas _normalizado_
+# Modelo Entidade-Relacionamento (MER) em tabelas
 
 ## Usuario
 
@@ -279,7 +279,7 @@ Chat{
     int id_solic FK,PK
     str cpf_emis FK,PK
     str cpf_dest FK,PK
-    str mensagem PK
+    str mensagem
     str data PK
     str hora PK
 }
