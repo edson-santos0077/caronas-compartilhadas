@@ -344,11 +344,63 @@ Usuario ||--|{ Chat: "é motorista em"
 | senha    | —     |
 | telefone | —     |
 
-- O CPF é único e identifica cada usuário.
-- O e-mail deve ser único (UK), impedindo cadastros duplicados com o mesmo endereço.
-- A senha deve ser armazenada de forma protegida (hash), e não em texto puro, em uma implementação real.
+**Observações:**
 
-## **2. VEICULO**
+- O CPF identifica cada usuário de forma única.
+- O e-mail não pode se repetir.
+- Um usuário pode atuar como motorista ou passageiro, dependendo da
+viagem (RN01).
+
+## **2. LOCAL**
+
+| Atributo  | Chave |
+| --------- | ----- |
+| id_local  | PK    |
+| nome      | —     |
+| latitude  | —     |
+| longitude | —     |
+
+**Observações:**
+
+- O `id_local` identifica cada local de forma única.
+- Latitude e longitude representam a localização geográfica.
+- Os locais são utilizados como origem, destino, pontos
+intermediários, embarque e desembarque.
+
+## **3. VIAGEM**
+
+| Atributo   | Chave                |
+| ---------- | -------------------- |
+| id_viagem  | PK                   |
+| id_origem  | FK → LOCAL(id_local) |
+| id_destino | FK → LOCAL(id_local) |
+| placa_vei  | FK → VEICULO(placa)  |
+| cpf_mot    | FK → USUARIO(cpf)    |
+| data       | —                    |
+| hora       | —                    |
+
+**Observações:**
+
+- Cada viagem possui uma origem, um destino e um veículo.
+- O motorista deve ser o proprietário do veículo utilizado (RN03).
+- A origem e o destino devem ser locais cadastrados.
+- O `cpf_mot` identifica o motorista responsável pela viagem.
+
+## **4. PONTO_INTERMEDIARIO**
+
+| Atributo  | Chave                      |
+| --------- | -------------------------- |
+| id_viagem | PK, FK → VIAGEM(id_viagem) |
+| ordem     | PK                         |
+| id_local  | FK → LOCAL(id_local)       |
+
+**Observações:**
+
+- Cada ponto intermediário pertence a uma viagem.
+- A chave composta `(id_viagem, ordem)` identifica cada ponto no percurso.
+- A ordem representa a sequência dos pontos intermediários (RN06).
+
+## **5. VEICULO**
 
 | Atributo | Chave             |
 | -------- | ----------------- |
@@ -357,77 +409,55 @@ Usuario ||--|{ Chat: "é motorista em"
 | cap_max  | —                 |
 | cpf_dono | FK → USUARIO(cpf) |
 
-- Cada viagem está associada a um veículo e a um motorista.
-- O motorista deve ser o proprietário do veículo utilizado na viagem (cpf_mot = cpf_dono do veículo).
-- Um veículo pode ser utilizado em várias viagens, desde que não existam conflitos de horários.
-- A capacidade de passageiros não pode ultrapassar a capacidade disponível do veículo. Caso cap_max represente a capacidade total, deve-se descontar o motorista.
+**Observações:**
 
-## **3. VIAGEM**
+- A placa identifica cada veículo de forma única.
+- Um usuário pode cadastrar mais de um veículo (RN02).
+- A capacidade máxima define o limite de passageiros, descontando o
+motorista caso represente a capacidade total (RN04).
 
-| Atributo  | Chave               |
-| --------- | ------------------- |
-| id_viagem | PK                  |
-| origem    | —                   |
-| destino   | —                   |
-| placa_vei | FK → VEICULO(placa) |
-| cpf_mot   | FK → USUARIO(cpf)   |
-| data      | —                   |
-| hora      | —                   |
+## **6. SOLICITACAO**
 
-- A chave primária `id_viagem` é única e identifica cada viagem cadastrada no sistema.
-- Os locais de `origem` e `destino` são obrigatórios e devem ser diferentes entre si.
-- Cada viagem deve estar vinculada a um único veículo cadastrado (`placa_vei`), pertencente ao motorista responsável (`cpf_mot = cpf_dono` do veículo).
-- A `data` e a `hora` da viagem são obrigatórias e devem representar um momento válido para a realização do trajeto, sem conflito de horário para o mesmo veículo ou motorista.
+| Atributo       | Chave                  |
+| -------------- | ---------------------- |
+| id_solic       | PK                     |
+| id_viagem      | FK → VIAGEM(id_viagem) |
+| cpf_pas        | FK → USUARIO(cpf)      |
+| id_embarque    | FK → LOCAL(id_local)   |
+| id_desembarque | FK → LOCAL(id_local)   |
+| data           | —                      |
+| hora           | —                      |
+| estado         | —                      |
 
-## **4. PONTO_INTERMEDIARIO**
+**Observações:**
 
-| Atributo  | Chave                      |
-| --------- | -------------------------- |
-| id_viagem | PK, FK → VIAGEM(id_viagem) |
-| ordem     | PK                         |
-| local     | —                          |
+- Cada solicitação pertence a uma viagem e a um passageiro.
+- O estado indica se a solicitação está pendente, aceita, recusada ou cancelada.
+- Os locais de embarque e desembarque devem pertencer ao percurso da
+viagem (RN05).
+- O embarque deve acontecer antes do desembarque (RN06).
+- A aceitação da solicitação reserva uma vaga (RN07).
 
-- A chave primária composta (id_viagem, ordem) impede que uma mesma viagem tenha dois pontos com a mesma posição.
-- A ordem dos pontos deve representar a sequência efetiva do percurso.
-- A origem e o destino da viagem não devem ser confundidos com pontos intermediários.
-
-## **5. SOLICITACAO**
-
-| Atributo    | Chave                  |
-| ----------- | ---------------------- |
-| id_solic    | PK                     |
-| id_viagem   | FK → VIAGEM(id_viagem) |
-| cpf_pas     | FK → USUARIO(cpf)      |
-| embarque    | —                      |
-| desembarque | —                      |
-| data        | —                      |
-| hora        | —                      |
-| estado      | —                      |
-
-- Cada solicitação pertence a uma única viagem e a um único passageiro.
-- O passageiro não pode solicitar participação em uma viagem da qual ele próprio é o motorista.
-- O atributo estado deve aceitar apenas valores previstos, como Pendente, Aceita, Concluída, Recusada e Cancelada.
-- A data e a hora representam o momento em que a solicitação foi realizada, não o horário da viagem.
-- O local de embarque deve estar no percurso da viagem, assim como o desembarque.
-- O embarque deve ocorrer antes do desembarque, respeitando a sequência do percurso.
-
-
-## **6. RASTREAMENTO**
+## **7. RASTREAMENTO**
 
 | Atributo  | Chave                   |
 | --------- | ----------------------- |
 | placa_vei | PK, FK → VEICULO(placa) |
+| id_viagem | FK → VIAGEM(id_viagem)  |
 | data      | PK                      |
 | hora      | PK                      |
 | latitude  | —                       |
 | longitude | —                       |
 
-- A chave primária composta (placa_vei, data, hora) permite registrar várias posições do mesmo veículo em momentos diferentes.
-- Cada registro deve representar uma localização válida do veículo.
-- As coordenadas devem respeitar os limites geográficos: latitude entre -90 e 90 e longitude entre -180 e 180.
-- O acesso aos dados de localização deve ser restrito aos participantes autorizados da viagem.
+**Observações:**
 
-## **7. AVALIACAO**
+- Cada registro representa a localização do veículo em determinado momento.
+- A chave composta `(placa_vei, data, hora)` diferencia os registros
+de rastreamento.
+- Latitude e longitude armazenam as coordenadas da localização.
+- A localização só pode ser acessada pelos participantes da mesma viagem (RN12).
+
+## **8. AVALIACAO**
 
 | Atributo      | Chave                          |
 | ------------- | ------------------------------ |
@@ -437,43 +467,32 @@ Usuario ||--|{ Chat: "é motorista em"
 | nota          | —                              |
 | comentario    | —                              |
 
+**Observações:**
 
-- O avaliador e o avaliado devem ser participantes efetivos da mesma viagem.
+- O avaliador e o avaliado devem ter compartilhado a mesma viagem.
 - Um usuário não pode avaliar a si próprio.
-- A avaliação só pode ser realizada após a conclusão da viagem.
-- A nota deve respeitar o intervalo definido pelo sistema, por exemplo, de 1 a 5.
-- A chave primária composta permite que cada participante avalie o outro uma única vez por solicitação.
+- A avaliação só pode ser realizada após a participação efetiva na
+viagem (RN09).
+- A nota registra a avaliação e o comentário é opcional.
 
-
-## **8. CHAT**
+## **9. CHAT**
 
 | Atributo | Chave                          |
 | -------- | ------------------------------ |
 | id_solic | PK, FK → SOLICITACAO(id_solic) |
 | cpf_emis | PK, FK → USUARIO(cpf)          |
-| cpf_dest | FK → USUARIO(cpf)              |
 | mensagem | —                              |
 | data     | PK                             |
 | hora     | PK                             |
 
-- As mensagens só podem ser trocadas entre os participantes da solicitação correspondente.
-- O emissor e o destinatário devem ser usuários diferentes.
-- O chat deve permanecer disponível durante o período previsto nas regras de negócio: desde a solicitação até o desembarque.
-- A chave primária composta (id_solic, cpf_emis, data, hora) identifica cada mensagem dentro de uma solicitação. Duas mensagens do mesmo emissor não podem ter exatamente o mesmo horário registrado.
+**Observações:**
 
-## **9. RESERVA**
+- Cada mensagem está vinculada a uma solicitação.
+- `cpf_emis` identifica o usuário que enviou a mensagem.
+- A chave composta `(id_solic, cpf_emis, data, hora)` identifica cada mensagem.
+- O chat começa com a solicitação e termina após o desembarque do
+passageiro (RN10).
 
-| Atributo  | Chave                          |
-| --------- | ------------------------------ |
-| id_solic  | PK, FK → SOLICITACAO(id_solic) |
-| cpf_pas   | FK → USUARIO(cpf)              |
-| placa_vei | FK → VEICULO(placa)            |
-
-- Uma reserva só pode existir para uma solicitação aceita.
-- Solicitações pendentes ou recusadas não podem gerar reservas.
-- O CPF do passageiro e a placa do veículo devem corresponder à solicitação e à viagem associadas.
-- A chave primária id_solic garante que uma solicitação gere, no máximo, uma reserva.
-- O cancelamento de uma reserva deve atualizar seu estado ou o estado da solicitação correspondente, conforme a regra de negócio adotada.
 
 # Amostra de Dados:
 
