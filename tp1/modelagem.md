@@ -224,88 +224,109 @@ erDiagram
 Usuario{
     str cpf PK
     str nome
-    str email UK "unico (email, senha)"
-    str senha UK "unico (email, senha)"
-    str teleforne
-    float media_aval
-    list[str] hist_viagem
+    str email UK
+    str senha
+    str telefone
+}
+
+Local{
+    int id_local PK
+    str nome PK
+    str latitude 
+    str longitude
 }
 
 Viagem{
-    int id_viagem PK
-    str origem
-    str destino
-    list[str] pontos_inter
-    str placa_vei FK
-    str cpf_mot FK
+    int id_viagem PK 
+    int id_origem FK "Local(id_local)"
+    int id_destino FK "Local(id_local)"
+    str placa_vei FK "Veiculo(placa)"
     str data
     str hora
+}
+
+Ponto_Intermediario{
+    int id_viagem PK,FK "Viagem(id_viagem)"
+    int ordem PK
+    int id_local FK "Local(id_local)"
 }
 
 Veiculo{
     str placa PK
     str modelo
     int cap_max
-    str cpf_dono FK
+    str cpf_dono FK "Usuario(cpf)"
 }
 
 Solicitacao{
     int id_solic PK
-    int id_viagem FK
-    str cpf_pas FK
-    str embarque PK
-    str desembarque PK
-    str data PK
-    str hora PK
+    int id_viagem FK "Viagem(id_viagem)"
+    str cpf_pas FK "Usuario(cpf)"
+    int id_embarque FK "Local(id_local)"
+    int id_desembarque FK "Local(id_local)"
+    str data
+    str hora
+    str estado
 }
 
 Rastreamento{
-    str placa_vei FK,PK
-    str latitude PK
-    str longitude PK
+    str placa_vei FK,PK "Veiculo(placa)"
     str data PK
     str hora PK
+    str latitude
+    str longitude
 }
 
 Avaliacao{
-    str cpf_avaliador FK,PK
-    str cpf_avaliado FK,PK
-    int id_solic FK,PK
+    str cpf_avaliador FK,PK "Usuario(cpf)"
+    str cpf_avaliado FK,PK "Usuario(cpf)"
+    int id_solic FK,PK "Solicitacao(id_solic)"
     int nota
     str comentario
 }
 
 Chat{
-    int id_solic FK,PK
-    str cpf_emis FK,PK
-    str cpf_dest FK,PK
-    str mensagem PK
+    int id_solic FK,PK "Solicitacao(id_solic)"
+    str cpf_emis FK,PK "Usuario(cpf)"
     str data PK
     str hora PK
-}
-
-Reserva{
-    str cpf_pas FK,PK
-    str placa_vei FK,PK
-    int id_solic FK,PK
+    str mensagem
 }
 
 %% Relações
+
+%% FK's de Viagem
 Usuario ||--o{ Viagem : "motorista de"
-Usuario ||--o{ Veiculo : "possui"
 Veiculo ||--o{ Viagem : "veículo da viagem de"
+Local ||--o{ Viagem : "é origem de"
+Local ||--o{ Viagem : "é destino de"
+
+%% FK's de Ponto_Intermediario
+Viagem ||--o{ Ponto_Intermediario : "possui"
+Local ||--o{ Ponto_Intermediario : "é"
+
+%% FK's de Veiculo
+Usuario }|--o{ Veiculo : "possui"
+
+%% FK's de Solicitacao
 Viagem ||--o{ Solicitacao: "recebe"
-Usuario ||--o| Solicitacao: "faz"
-Veiculo ||--o| Rastreamento: "fornece"
+Usuario ||--o{ Solicitacao: "faz"
+Local ||--o{ Solicitacao: "é embarque"
+Local ||--o{ Solicitacao: "é desembarque"
+
+%% FK de Rastreamento
+Veiculo ||--o{ Rastreamento: "fornece"
+
+%% FK's de Avaliacao
 Usuario ||--o{ Avaliacao: "avalia"
 Usuario ||--o{ Avaliacao: "recebe"
 Solicitacao ||--o{ Avaliacao: "recebe"
-Solicitacao ||--|| Chat: "possui"
-Usuario ||--|{ Chat: "é passageiro em"
+
+%% FK's de Chat
+Solicitacao ||--|{ Chat: "possui"
+Usuario ||--o{ Chat: "é passageiro em"
 Usuario ||--|{ Chat: "é motorista em"
-Reserva }o--|{ Usuario: "possui como passageiro"
-Veiculo ||--o{ Reserva: "possui"
-Solicitacao ||--o| Reserva: "disponibiliza"
+
 ```
 
 
