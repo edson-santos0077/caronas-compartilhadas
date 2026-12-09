@@ -217,6 +217,7 @@ Qual é a média das avaliações recebidas por um determinado usuário e quais 
 
 # Diagrama Entidade-Relacionamento (DER) - Notação Crow's Foot
 
+
 ```mermaid
 erDiagram
 
@@ -232,12 +233,12 @@ Usuario{
 Local{
     int id_local PK
     str nome PK
-    str latitude
+    str latitude 
     str longitude
 }
 
 Viagem{
-    int id_viagem PK
+    int id_viagem PK 
     int id_origem FK "Local(id_local)"
     int id_destino FK "Local(id_local)"
     str placa_vei FK "Veiculo(placa)"
@@ -273,6 +274,7 @@ Rastreamento{
     str placa_vei FK,PK "Veiculo(placa)"
     str data PK
     str hora PK
+    int id_viagem FK "Viagem(id_viagem)"
     str latitude
     str longitude
 }
@@ -286,10 +288,8 @@ Avaliacao{
 }
 
 Chat{
-
     int id_solic FK,PK "Solicitacao(id_solic)"
     str cpf_emis FK,PK "Usuario(cpf)"
->>>>>>> dcf625106dd5a7b5bfb68d847e4e5cb38c918aec
     str data PK
     str hora PK
     str mensagem
@@ -318,6 +318,7 @@ Local ||--o{ Solicitacao: "é desembarque"
 
 %% FK de Rastreamento
 Veiculo ||--o{ Rastreamento: "fornece"
+Rastreamento }|--o{ Viagem: ""
 
 %% FK's de Avaliacao
 Usuario ||--o{ Avaliacao: "avalia"
@@ -330,7 +331,6 @@ Usuario ||--o{ Chat: "é passageiro em"
 Usuario ||--|{ Chat: "é motorista em"
 
 ```
-
 
 # **Esquema Relacional**
 
