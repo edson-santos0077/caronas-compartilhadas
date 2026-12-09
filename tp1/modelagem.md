@@ -120,7 +120,7 @@ Quais viagens um determinado usuário já participou, identificando se atuou com
 
 Qual é a média das avaliações recebidas por um determinado usuário e quais comentários foram registrados sobre ele?
 
-# Modelo Entidade-Relacionamento (MER) em tabelas _sem normalização_
+# Modelo Entidade-Relacionamento (MER) em tabelas _normalizado_
 
 ## Usuario
 
@@ -131,8 +131,6 @@ Qual é a média das avaliações recebidas por um determinado usuário e quais 
 | email | UK | Obrigatório (NOT NULL) |
 | senha | - | Obrigatório (NOT NULL) |
 | telefone | - | Obrigatório (NOT NULL) |
-| media_aval | - | Opcional (depende de Usuario ser avaliado) |
-| hist_viagem | - | Opcional (depende de Usuário participar de uma viagem) |
 
 ## Local
 
