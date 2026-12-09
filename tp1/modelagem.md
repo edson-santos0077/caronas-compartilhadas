@@ -447,15 +447,25 @@ Solicitacao ||--o| Reserva: "disponibiliza"
 
 ## **1. USUARIO**
 
-| cpf (PK)       | nome         | email             | senha    | telefone    |
-| -------------- | ------------ | ----------------- | -------- | ----------- |
-| 111.111.111-11 | Carlos Silva | carlos\@email.com | senha123 | 88991110001 |
-| 222.222.222-22 | Ana Souza    | ana\@email.com    | senha456 | 88991110002 |
-| 333.333.333-33 | Pedro Lima   | pedro\@email.com  | senha789 | 88991110003 |
-| 444.444.444-44 | Maria Alves  | maria\@email.com  | senha321 | 88991110004 |
-| 555.555.555-55 | João Costa   | joao\@email.com   | senha654 | 88991110005 |
+| cpf (PK)       | nome         | email             | senha    | telefone    | media_aval | hist_viagem |
+| -------------- | ------------ | ----------------- | -------- | ----------- | ---------- | ----------- |
+| 111.111.111-11 | Carlos Silva | carlos\@email.com | senha123 | 88991110001 | 5.0        | 1           |
+| 222.222.222-22 | Ana Souza    | ana\@email.com    | senha456 | 88991110002 | 4.5        | 1, 2        |
+| 333.333.333-33 | Pedro Lima   | pedro\@email.com  | senha789 | 88991110003 | 4.5        | 2, 3        |
+| 444.444.444-44 | Maria Alves  | maria\@email.com  | senha321 | 88991110004 | 4.5        | 3, 4        |
+| 555.555.555-55 | João Costa   | joao\@email.com   | senha654 | 88991110005 | —          | 5           |
 
-## **2. VEICULO**
+## **2. VIAGEM**
+
+| id_viagem (PK) | origem   | destino  | placa_vei (FK) | cpf_mot (FK)   | data       | hora  | pontos_inter |
+| -------------- | -------- | -------- | -------------- | -------------- | ---------- | ----- | ------------ |
+| 1              | Barbalha | Juazeiro | ABC1D23        | 111.111.111-11 | 01/12/2026 | 07:00 | 1, 2         |
+| 2              | Crato    | Barbalha | GHI7J89        | 333.333.333-33 | 02/12/2026 | 08:00 | 1            |
+| 3              | Juazeiro | Crato    | GHI7J89        | 333.333.333-33 | 03/12/2026 | 09:00 | 1            |
+| 4              | Barbalha | Crato    | KLM1N23        | 444.444.444-44 | 04/12/2026 | 10:00 | 1            |
+| 5              | Crato    | Juazeiro | OPQ4R56        | 555.555.555-55 | 15/12/2026 | 07:30 | —            |
+
+## **3. VEICULO**
 
 | placa (PK) | modelo  | cap_max | cpf_dono (FK)  |
 | ---------- | ------- | ------- | -------------- |
@@ -464,17 +474,6 @@ Solicitacao ||--o| Reserva: "disponibiliza"
 | GHI7J89    | Argo    | 5       | 333.333.333-33 |
 | KLM1N23    | Gol     | 5       | 444.444.444-44 |
 | OPQ4R56    | Corolla | 5       | 555.555.555-55 |
-
-## **3. VIAGEM**
-
-| id_viagem (PK) | origem   | destino  | placa_vei (FK) | cpf_mot (FK)   | data       | hora  |
-| -------------- | -------- | -------- | -------------- | -------------- | ---------- | ----- |
-| 1              | Barbalha | Juazeiro | ABC1D23        | 111.111.111-11 | 11/12/2026 | 07:00 |
-| 2              | Crato    | Barbalha | GHI7J89        | 333.333.333-33 | 12/12/2026 | 08:00 |
-| 3              | Juazeiro | Crato    | GHI7J89        | 333.333.333-33 | 13/12/2026 | 09:00 |
-| 4              | Barbalha | Crato    | KLM1N23        | 444.444.444-44 | 14/12/2026 | 10:00 |
-| 5              | Crato    | Juazeiro | OPQ4R56        | 555.555.555-55 | 15/12/2026 | 07:30 |
-
 
 ## **4. PONTO_INTERMEDIARIO**
 
@@ -488,27 +487,25 @@ Solicitacao ||--o| Reserva: "disponibiliza"
 
 ## **5. SOLICITACAO**
 
-## **5. SOLICITACAO**
-
-| id_solic (PK) | id_viagem (FK) | cpf_pas (FK)   | embarque        | desembarque  | data       | hora  | estado   |
-| ------------- | -------------- | -------------- | --------------- | ------------ | ---------- | ----- | -------- |
-| 1             | 1              | 222.222.222-22 | Centro Barbalha | Lagoa Seca   | 08/12/2026 | 15:00 | Aceita   |
-| 2             | 2              | 222.222.222-22 | Centro do Crato | Lagoa Seca   | 09/12/2026 | 08:00 | Aceita   |
-| 3             | 3              | 444.444.444-44 | São José        | Centro Crato | 09/12/2026 | 14:00 | Aceita   |
-| 4             | 4              | 555.555.555-55 | Pimenta         | Centro Crato | 10/12/2026 | 17:00 | Recusada |
-| 5             | 5              | 111.111.111-11 | Centro Crato    | Juazeiro     | 11/12/2026 | 18:00 | Pendente |
-| 6             | 4              | 111.111.111-11 | Pimenta         | Centro Crato | 12/12/2026 | 17:00 | Aceita   |
-| 7             | 5              | 444.444.444-44 | Centro Crato    | Juazeiro     | 13/12/2026 | 18:00 | Aceita
+| id_solic (PK) | id_viagem (FK) | cpf_pas (FK)   | embarque           | desembarque | data       | hora  | estado   |
+| ------------- | -------------- | -------------- | ------------------ | ----------- | ---------- | ----- | -------- |
+| 1             | 1              | 222.222.222-22 | Centro de Barbalha | Lagoa Seca  | 25/11/2026 | 15:00 | Aceita   |
+| 2             | 2              | 222.222.222-22 | Centro do Crato    | Barbalha    | 26/11/2026 | 08:00 | Aceita   |
+| 3             | 3              | 444.444.444-44 | São José           | Crato       | 27/11/2026 | 14:00 | Aceita   |
+| 4             | 4              | 555.555.555-55 | Pimenta            | Crato       | 28/11/2026 | 17:00 | Recusada |
+| 5             | 5              | 111.111.111-11 | Crato              | Juazeiro    | 11/12/2026 | 18:00 | Pendente |
+| 6             | 4              | 111.111.111-11 | Pimenta            | Crato       | 29/11/2026 | 17:00 | Aceita   |
+| 7             | 5              | 444.444.444-44 | Crato              | Juazeiro    | 12/12/2026 | 18:00 | Aceita   |
 
 ## **6. RASTREAMENTO**
 
-| placa_vei (PK/FK) | data (PK)  | hora (PK) | latitude | longitude |
-| ----------------- | ---------- | --------- | -------- | --------- |
-| ABC1D23           | 11/12/2026 | 07:05     | -7.3100  | -39.3000  |
-| ABC1D23           | 11/12/2026 | 07:10     | -7.3150  | -39.3050  |
-| DEF4G56           | 12/12/2026 | 08:05     | -7.2300  | -39.4100  |
-| GHI7J89           | 13/12/2026 | 09:05     | -7.2100  | -39.3200  |
-| KLM1N23           | 14/12/2026 | 10:05     | -7.2900  | -39.4200  |
+| placa_vei (PK/FK) | latitude (PK) | longitude (PK) | data (PK)  | hora (PK) |
+| ----------------- | ------------- | -------------- | ---------- | --------- |
+| ABC1D23           | -7.3100       | -39.3000       | 01/12/2026 | 07:05     |
+| ABC1D23           | -7.3150       | -39.3050       | 01/12/2026 | 07:10     |
+| GHI7J89           | -7.2300       | -39.4100       | 02/12/2026 | 08:05     |
+| GHI7J89           | -7.2100       | -39.3200       | 03/12/2026 | 09:05     |
+| KLM1N23           | -7.2900       | -39.4200       | 04/12/2026 | 10:05     |
 
 ## **7. AVALIACAO**
 
@@ -520,26 +517,26 @@ Solicitacao ||--o| Reserva: "disponibiliza"
 | 444.444.444-44        | 333.333.333-33       | 3                | 5    | Muito atencioso      |
 | 333.333.333-33        | 444.444.444-44       | 3                | 4    | Boa passageira       |
 
-
 ## **8. CHAT**
 
-| id_solic (PK/FK) | cpf_emis (PK/FK) | cpf_dest (FK)  | mensagem                  | data       | hora  |
-| ---------------- | ---------------- | -------------- | ------------------------- | ---------- | ----- |
-| 1                | 222.222.222-22   | 111.111.111-11 | Olá, tem vaga?            | 10/12/2026 | 15:00 |
-| 1                | 111.111.111-11   | 222.222.222-22 | Sim, tenho!               | 10/12/2026 | 15:02 |
-| 2                | 222.222.222-22   | 333.333.333-33 | Posso embarcar no centro? | 10/12/2026 | 16:00 |
-| 3                | 444.444.444-44   | 333.333.333-33 | Qual o horário de saída?  | 11/12/2026 | 14:00 |
-| 4                | 555.555.555-55   | 444.444.444-44 | Obrigado pela informação! | 12/12/2026 | 17:00 |
+| id_solic (PK/FK) | cpf_emis (PK/FK) | cpf_dest (PK/FK) | mensagem                    | data       | hora  |
+| ---------------- | ---------------- | ---------------- | --------------------------- | ---------- | ----- |
+| 1                | 222.222.222-22   | 111.111.111-11   | Olá, tem vaga?              | 25/11/2026 | 15:00 |
+| 1                | 111.111.111-11   | 222.222.222-22   | Sim, tenho!                 | 25/11/2026 | 15:02 |
+| 2                | 222.222.222-22   | 333.333.333-33   | Posso embarcar no centro?   | 26/11/2026 | 08:10 |
+| 3                | 444.444.444-44   | 333.333.333-33   | Qual o horário de saída?    | 27/11/2026 | 14:00 |
+| 5                | 111.111.111-11   | 555.555.555-55   | Ainda há vagas disponíveis? | 11/12/2026 | 18:00 |
 
 ## **9. RESERVA**
 
-| id_solic (PK/FK) | cpf_pas (FK)   | placa_vei (FK) |
-| ---------------- | -------------- | -------------- |
-| 1                | 222.222.222-22 | ABC1D23        |
-| 2                | 222.222.222-22 | GHI7J89        |
-| 3                | 444.444.444-44 | GHI7J89        |
-| 6                | 111.111.111-11 | KLM1N23        |
-| 7                | 444.444.444-44 | OPQ4R56        |
+| cpf_pas (PK/FK) | placa_vei (PK/FK) | id_solic (PK/FK) |
+| --------------- | ----------------- | ---------------- |
+| 222.222.222-22  | ABC1D23           | 1                |
+| 222.222.222-22  | GHI7J89           | 2                |
+| 444.444.444-44  | GHI7J89           | 3                |
+| 111.111.111-11  | KLM1N23           | 6                |
+| 444.444.444-44  | OPQ4R56           | 7                |
+
 
 
 ## **Entidades Fracas e Hierarquias**
